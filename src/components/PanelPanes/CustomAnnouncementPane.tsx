@@ -20,7 +20,7 @@ import CopyIcon from 'mdi-react/ContentCopyIcon'
 import { useAtom } from 'jotai'
 import { serviceAudioState, tabStateFamily } from '@atoms/index'
 import { SystemTabState } from '@data/SystemTabState'
-import { inVoice, stateInVoice } from '@helpers/voices'
+import { inVoice, NOT_RECORDED, unrecordedOptions } from '@helpers/voices'
 import useVoice from '@hooks/useVoice'
 
 import copy from 'copy-to-clipboard'
@@ -41,7 +41,7 @@ export interface ICustomAnnouncementPreset<State extends AnnouncementState = Ann
    * Merged over the tab's default state, so a preset only needs to name the options it changes.
    */
   state: Partial<State>
-  /** Only offers the preset in this one of the system's `voices`. */
+  /** The only one of the system's `voices` which recorded it. The preset is greyed out in the others. */
   voice?: string
 }
 
@@ -102,10 +102,7 @@ function CustomAnnouncementPane({
   const AnnouncementSystemInstance: AnnouncementSystem = React.useMemo(() => new system(), [system])
   const [voice, setVoice] = useVoice(AnnouncementSystemInstance)
 
-  const optionsState = React.useMemo(
-    () => (storedState && voice ? stateInVoice(options, storedState, voice) : storedState),
-    [options, storedState, voice],
-  )
+  const optionsState = React.useMemo(() => (storedState && voice ? { ...storedState, voice } : storedState), [storedState, voice])
 
   useEffect(() => {
     const defaults = Object.entries(options).reduce<AnnouncementState>((acc, [key, opt]) => {
@@ -333,6 +330,11 @@ function CustomAnnouncementPane({
     )
   }
 
+  // What the chosen voice can't say, if anything: the whole tab, or the choices made in it.
+  const tab = AnnouncementSystemInstance.customAnnouncementTabs[tabId]
+  const unrecorded = tab && !inVoice(tab, voice) ? [name] : unrecordedOptions(options, optionsState, voice)
+  const canPlay = !isPlayingAnnouncement && unrecorded.length === 0
+
   return (
     <div
       css={{
@@ -377,21 +379,21 @@ function CustomAnnouncementPane({
             >
               {presets.length === 0 && <p>Sorry, no presets are available for this announcement.</p>}
 
-              {presets
-                .filter(preset => inVoice(preset, voice))
-                .map(preset => (
-                  <button
-                    key={preset.name}
-                    onClick={() => {
-                      setOptionsState({ ...defaultState, ...preset.state })
-                    }}
-                  >
-                    <span className="buttonLabel">
-                      <PresetIcon />
-                      {preset.name}
-                    </span>
-                  </button>
-                ))}
+              {presets.map(preset => (
+                <button
+                  key={preset.name}
+                  disabled={!inVoice(preset, voice)}
+                  title={inVoice(preset, voice) ? undefined : NOT_RECORDED}
+                  onClick={() => {
+                    setOptionsState({ ...defaultState, ...preset.state })
+                  }}
+                >
+                  <span className="buttonLabel">
+                    <PresetIcon />
+                    {preset.name}
+                  </span>
+                </button>
+              ))}
             </div>
           </section>
         )}
@@ -485,15 +487,21 @@ function CustomAnnouncementPane({
         </fieldset>
       </div>
 
+      {unrecorded.length > 0 && (
+        <p role="status" css={{ marginTop: 16, marginBottom: 0 }}>
+          {NOT_RECORDED}: {unrecorded.join(', ')}.
+        </p>
+      )}
+
       <div css={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 16 }}>
         <div className="buttonGroup">
-          <button disabled={isPlayingAnnouncement} onClick={playAnnouncement}>
+          <button disabled={!canPlay} onClick={playAnnouncement}>
             <span className="buttonLabel">
               <PlayIcon />
               Play announcement
             </span>
           </button>
-          <button disabled={isPlayingAnnouncement} onClick={downloadAnnouncement} className="icon" aria-label="Download announcement">
+          <button disabled={!canPlay} onClick={downloadAnnouncement} className="icon" aria-label="Download announcement">
             <DownloadIcon />
           </button>
         </div>

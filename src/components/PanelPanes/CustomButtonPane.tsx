@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 
 import useIsPlayingAnnouncement from '@helpers/useIsPlayingAnnouncement'
-import { buttonId, inVoice } from '@helpers/voices'
+import { buttonId, buttonsInVoice, inVoice, NOT_RECORDED } from '@helpers/voices'
 import useVoice from '@hooks/useVoice'
 import DownloadIcon from 'mdi-react/DownloadIcon'
 import PlayIcon from 'mdi-react/PlayIcon'
@@ -69,13 +69,7 @@ function CustomButtonPane({ system, tabId, buttons, buttonSections }: ICustomBut
       sections.Announcements = [...(sections.Announcements ?? []), ...buttons]
     }
 
-    // A section with nothing in the chosen voice goes too, but one which was always empty still says so.
-    return Object.fromEntries(
-      Object.entries(sections)
-        .map(([name, all]) => ({ name, all, available: all.filter(button => inVoice(button, voice)) }))
-        .filter(({ all, available }) => available.length > 0 || all.length === 0)
-        .map(({ name, available }) => [name, available]),
-    )
+    return Object.fromEntries(Object.entries(sections).map(([name, all]) => [name, buttonsInVoice(all, voice)]))
   }, [buttons, buttonSections, voice])
 
   if (playError) {
@@ -124,9 +118,12 @@ function CustomButtonPane({ system, tabId, buttons, buttonSections }: ICustomBut
                 const play = 'play' in btn ? btn.play : () => AnnouncementSystemInstance.playAudioFiles(btn.files)
                 const download = 'download' in btn ? btn.download : () => AnnouncementSystemInstance.playAudioFiles(btn.files, true)
 
+                const isRecorded = inVoice(btn, voice)
+
                 return (
-                  <div key={buttonId(btn)} className="buttonGroup">
+                  <div key={buttonId(btn)} className="buttonGroup" title={isRecorded ? undefined : NOT_RECORDED}>
                     <button
+                      disabled={!isRecorded}
                       onClick={() =>
                         createClickHandler(play, sectionName, buttonId(btn), 'play')().catch(e => {
                           setPlayError(e)
@@ -139,6 +136,7 @@ function CustomButtonPane({ system, tabId, buttons, buttonSections }: ICustomBut
                       </span>
                     </button>
                     <button
+                      disabled={!isRecorded}
                       onClick={() =>
                         createClickHandler(download, sectionName, buttonId(btn), 'download')().catch(e => {
                           setPlayError(e)

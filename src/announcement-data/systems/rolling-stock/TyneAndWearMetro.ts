@@ -197,14 +197,12 @@ const LIVE_BUTTONS = {
   'No service, Benton to Tynemouth': 'female.PUS34',
 }
 
-/** Each section in both voices, leaving out anything a voice didn't record. */
+/** Each button in both voices, leaving out any a voice didn't record. */
 const GENERAL_SECTIONS: Record<string, CustomAnnouncementButton[]> = Object.fromEntries(
   Object.entries(GENERAL_BUTTONS).map(([section, buttons]) => [
     section,
-    VOICES.flatMap(({ value: voice }) =>
-      Object.entries(buttons)
-        .map(([label, code]) => ({ label, voice, files: [`${voice}.${code}`] }))
-        .filter(({ files: [id] }) => id in Clips),
+    Object.entries(buttons).flatMap(([label, code]) =>
+      VOICES.map(({ value: voice }) => ({ label, voice, files: [`${voice}.${code}`] })).filter(({ files: [id] }) => id in Clips),
     ),
   ]),
 )
@@ -378,7 +376,6 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
             type: 'select',
             default: '',
             options: CONNECTION_OPTIONS,
-            onlyShowWhen: state => state.voice === 'male',
           },
         },
       },
@@ -455,6 +452,6 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
           .map(id => ({ label: Clips[id].replace('Ticket machine: ', ''), files: [id] })),
       },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips, id => VOICES.find(({ value }) => id.startsWith(`${value}.`))?.value),
+    library: clipLibraryTab(this, Clips),
   }
 }

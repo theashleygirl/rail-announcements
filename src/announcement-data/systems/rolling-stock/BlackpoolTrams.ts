@@ -237,6 +237,6 @@ export default class BlackpoolTrams extends AnnouncementSystem {
         },
       },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips, id => id.split('.')[0]),
+    library: clipLibraryTab(this, Clips),
   }
 }

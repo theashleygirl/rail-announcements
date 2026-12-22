@@ -30,23 +30,16 @@ export function clipOptions(clips: ClipTable, prefix: string): { title: string; 
 }
 
 /**
- * One button for each label, which plays the clip beside it. For recordings too long to be their own label. `voice` is the only one of the
- * system's voices to show them in.
+ * One button for each label, which plays the clip beside it. For recordings too long to be their own label. `voice` is the one of the system's
+ * voices which says them, for a system with more than one.
  */
 export function labelledButtons(clipsByLabel: Record<string, string>, voice?: string): CustomAnnouncementButton[] {
   return Object.entries(clipsByLabel).map(([label, id]) => ({ label, voice, files: [id] }))
 }
 
-/**
- * A searchable list of every recording a system holds, for the ones no other tab offers. `voiceOf` names the one of the system's voices which
- * says a clip, if any, so that the list only holds the chosen voice.
- */
-export function clipLibraryTab(
-  system: AnnouncementSystem,
-  clips: ClipTable,
-  voiceOf: (id: string) => string | undefined = () => undefined,
-): CustomAnnouncementTab<IClipLibraryOptions> {
-  const options = Object.entries(clips).map(([id, words]) => ({ title: `${words} (${id})`, value: id, voice: voiceOf(id) }))
+/** A searchable list of every recording a system holds, whoever says it, for the ones no other tab offers. */
+export function clipLibraryTab(system: AnnouncementSystem, clips: ClipTable): CustomAnnouncementTab<IClipLibraryOptions> {
+  const options = Object.entries(clips).map(([id, words]) => ({ title: `${words} (${id})`, value: id }))
 
   return {
     name: 'All recordings',

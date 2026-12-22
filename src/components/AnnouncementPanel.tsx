@@ -32,10 +32,7 @@ function AnnouncementPanel({ system }: IProps) {
   const AnnouncementSystemInstance = useMemo<AnnouncementSystem>(() => new AnnouncementSystem(), [AnnouncementSystem])
   const [voice] = useVoice(AnnouncementSystemInstance)
 
-  const customTabs = useMemo(
-    () => Object.fromEntries(Object.entries(AnnouncementSystemInstance.customAnnouncementTabs).filter(([, tab]) => inVoice(tab, voice))),
-    [AnnouncementSystemInstance, voice],
-  )
+  const customTabs = AnnouncementSystemInstance.customAnnouncementTabs
 
   const TabPanelMap = useMemo(
     () =>
@@ -76,6 +73,13 @@ function AnnouncementPanel({ system }: IProps) {
   const TabPanels: React.ReactElement[] = useMemo(() => Object.values(TabPanelMap ?? {}), [TabPanelMap])
 
   const tabNames = useMemo(() => Object.values(customTabs).map(tab => tab.name), [customTabs])
+  const disabledTabNames = useMemo(
+    () =>
+      Object.values(customTabs)
+        .filter(tab => !inVoice(tab, voice))
+        .map(tab => tab.name),
+    [customTabs, voice],
+  )
 
   const [selectedTabIds, setSelectedTabIds] = useAtom(selectedTabIdsState)
 
@@ -156,11 +160,11 @@ function AnnouncementPanel({ system }: IProps) {
         </div>
 
         <Tabs
-          // Reach Tabs keeps stale positions when tabs come and go with the voice, so it starts afresh with each set of them.
-          key={[AnnouncementSystemInstance.ID, ...tabNames].join('::')}
+          key={AnnouncementSystemInstance.ID}
           selectedTabIndex={getSelectedTab()}
           onTabChange={setSelectedTab}
           tabNames={tabNames}
+          disabledTabNames={disabledTabNames}
           tabItems={TabPanels ?? []}
           customKeyPrefix={AnnouncementSystemInstance?.ID}
         />

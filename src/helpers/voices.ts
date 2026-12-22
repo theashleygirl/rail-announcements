@@ -1,30 +1,36 @@
 import type { AnnouncementState, CustomAnnouncementButton, OptionsExplanation } from '@announcement-data/AnnouncementSystem'
 
-/**
- * Whether something is available in a voice. Anything without a `voice` of its own is available in all of them, and a system without voices
- * offers everything.
- */
+/** Says why something is greyed out. */
+export const NOT_RECORDED = 'Not recorded in this voice'
+
+/** Whether a voice recorded something. Anything without a `voice` of its own is in all of them. Without a chosen voice, everything is. */
 export function inVoice({ voice: recordedBy }: { voice?: string }, voice: string | undefined): boolean {
   return !recordedBy || !voice || recordedBy === voice
 }
 
+/** The names of the options set to something the voice didn't record, so that a pane can say why its announcement won't play. */
+export function unrecordedOptions(options: Record<string, OptionsExplanation>, state: AnnouncementState, voice: string | undefined): string[] {
+  return Object.entries(options).flatMap(([key, option]) => {
+    if (option.type !== 'select' || option.onlyShowWhen?.(state) === false) return []
+
+    const chosen = option.options.find(({ value }) => value === state[key])
+    return chosen && !inVoice(chosen, voice) ? [option.name] : []
+  })
+}
+
 /**
- * A tab's state in the voice chosen at the top of the page. A choice which that voice didn't record becomes the option's default, or else the
- * first choice it did record. The stored state keeps the listener's own choice, so it comes back along with the voice.
+ * One button for each label, so that a page looks the same in every voice. Each is the chosen voice's own, or else another voice's for the pane
+ * to grey out.
  */
-export function stateInVoice(options: Record<string, OptionsExplanation>, state: AnnouncementState, voice: string): AnnouncementState {
-  const next: AnnouncementState = { ...state, voice }
+export function buttonsInVoice(buttons: CustomAnnouncementButton[], voice: string | undefined): CustomAnnouncementButton[] {
+  if (!voice) return buttons
 
-  for (const [key, option] of Object.entries(options)) {
-    if (key === 'voice' || option.type !== 'select') continue
-
-    const available = option.options.filter(choice => inVoice(choice, voice))
-    if (available.length === 0 || available.some(({ value }) => value === next[key])) continue
-
-    next[key] = (available.find(({ value }) => value === option.default) ?? available[0]).value
+  const byLabel = new Map<string, CustomAnnouncementButton>()
+  for (const button of buttons) {
+    if (!byLabel.has(button.label) || inVoice(button, voice)) byLabel.set(button.label, button)
   }
 
-  return next
+  return [...byLabel.values()]
 }
 
 /** What the announcement service knows a button by. Two voices can share a label, so it includes the voice. */

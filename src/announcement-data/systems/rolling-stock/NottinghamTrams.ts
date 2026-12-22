@@ -218,6 +218,6 @@ export default class NottinghamTrams extends AnnouncementSystem {
         },
       },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips, id => VOICES.find(({ value }) => id.startsWith(`${value}.`))?.value),
+    library: clipLibraryTab(this, Clips),
   }
 }

@@ -10,7 +10,7 @@ import { AllAnnouncementSystems } from '../../src/announcement-data/AllSystems'
 import AnnouncementSystem from '../../src/announcement-data/AnnouncementSystem'
 import type { AudioItem, CustomAnnouncementButton, MissingAudioMode } from '../../src/announcement-data/AnnouncementSystem'
 import { AllStationsTitleValueMap } from '../../src/data/StationManipulators'
-import { buttonId, stateInVoice } from '../../src/helpers/voices'
+import { buttonId } from '../../src/helpers/voices'
 
 interface Plan {
   clips: { id: string; delay: number; prefix: string }[]
@@ -270,19 +270,15 @@ function statesFor(tab: any, seed: string): unknown[] {
   }
 
   const seen = new Set<string>()
-  return (
-    states
-      .map(clone)
-      // The pages only offer what the chosen voice recorded.
-      .map((state: any) => (options.voice && state.voice ? stateInVoice(options, state, state.voice) : state))
-      .filter(state => {
-        const key = JSON.stringify(state)
-        if (seen.has(key)) return false
-        seen.add(key)
-        return true
-      })
-      .slice(0, STATES_PER_TAB)
-  )
+  return states
+    .map(clone)
+    .filter(state => {
+      const key = JSON.stringify(state)
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    .slice(0, STATES_PER_TAB)
 }
 
 const alerts: string[] = []

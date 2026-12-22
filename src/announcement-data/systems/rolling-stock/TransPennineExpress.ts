@@ -1,14 +1,13 @@
 import CallingAtSelector, { CallingAtPoint } from '@components/CallingAtSelector'
 import CustomAnnouncementPane, { ICustomAnnouncementPreset } from '@components/PanelPanes/CustomAnnouncementPane'
 import CustomButtonPane from '@components/PanelPanes/CustomButtonPane'
-import { AnyCustomAnnouncementTab, AudioItem, CustomAnnouncementButton, CustomAnnouncementTab, CustomButtonTab } from '../../AnnouncementSystem'
+import { AnyCustomAnnouncementTab, AudioItem, CustomAnnouncementTab, CustomButtonTab } from '../../AnnouncementSystem'
 import TrainAnnouncementSystem from '../../TrainAnnouncementSystem'
-import { ClipTable, clipLibraryTab, optionalSentence, sentence } from '../../clipLibrary'
+import { ClipTable, clipLibraryTab, labelledButtons, optionalSentence, sentence } from '../../clipLibrary'
 import ClipsJson from './clips/TransPennineExpress.json'
 
 const Clips: ClipTable = ClipsJson
 
-type Voice = 'neil' | 'caroline'
 type Disruption = 'delayed' | 'terminates early'
 
 interface IStartOfJourneyOptions {
@@ -40,36 +39,11 @@ interface IAtStationOptions {
 }
 
 interface IDisruptionOptions {
-  voice: Voice
   disruption: Disruption
   compensation: string
   station: string
   reason: string
 }
-
-const VOICES: { title: string; value: Voice }[] = [
-  { title: 'Neil', value: 'neil' },
-  { title: 'Caroline', value: 'caroline' },
-]
-
-/**
- * Neil recorded every station and everything about the journey. Caroline recorded information messages, and her own set of delays. The source
- * doesn't say who says what, so this comes from comparing the voices in the recordings.
- */
-const CAROLINE_CLIPS = /^(40\d\d|108[3-9]|1090a?|1091|110[01]|301[56]|3023(_old)?|307[89]|308[0-4]|3089|309[0-8]|501[1-5]|60(0\d|1[0-2]))$/
-
-/** Chimes, and an alarm which both of them follow. */
-const SHARED_CLIPS = /^(125\d|1090coachA)$/
-
-function voiceOf(id: string): Voice | undefined {
-  if (SHARED_CLIPS.test(id)) return undefined
-
-  return CAROLINE_CLIPS.test(id) ? 'caroline' : 'neil'
-}
-
-/** One button for each label and voice. A label has two clips when both voices recorded it. */
-const voiceButtons = (clipsByLabel: Record<string, string | string[]>): CustomAnnouncementButton[] =>
-  Object.entries(clipsByLabel).flatMap(([label, ids]) => [ids].flat().map(id => ({ label, voice: voiceOf(id), files: [id] })))
 
 /** A station's two recordings: one for the middle of a sentence, and one for the end. */
 interface IStationClips {
@@ -112,26 +86,20 @@ const optionalOptions = (...ids: string[]) => [{ title: 'None', value: '' }, ...
 const DOORS_OPTIONS = optionalOptions('1222', '1223', '1098', '1099')
 const CARE_OPTIONS = optionalOptions('5001', '5002', '5003', '6013')
 
-const DISRUPTION_OPTIONS: { title: string; value: Disruption; voice?: Voice }[] = [
+const DISRUPTION_OPTIONS: { title: string; value: Disruption }[] = [
   { title: 'We are sorry that your journey has been delayed', value: 'delayed' },
-  { title: 'This service will now terminate at …', value: 'terminates early', voice: 'neil' },
+  { title: 'This service will now terminate at …', value: 'terminates early' },
 ]
-
-/**
- * Each voice recorded its own set of delays, with the same number for the same words: Caroline's "a broken down train" is `4072`, and Neil's
- * `4172`. The options hold the last two digits.
- */
-const DELAY_CLIPS: Record<Voice, string> = { neil: '41', caroline: '40' }
 
 const COMPENSATION_OPTIONS = [
-  { title: 'Delayed by over 15 minutes', value: '89' },
-  { title: 'Delayed by over 30 minutes', value: '88' },
+  { title: 'Delayed by over 15 minutes', value: '4189' },
+  { title: 'Delayed by over 30 minutes', value: '4188' },
 ]
 
-/** Neil recorded a few more reasons. */
+/** Two people recorded each reason. These are by the one who says the stations. The other's are the same numbers from 4001. */
 const REASON_OPTIONS = Object.keys(Clips)
-  .filter(id => /^41\d\d$/.test(id) && id <= '4185')
-  .map(id => ({ title: Clips[id], value: id.slice(2), voice: `40${id.slice(2)}` in Clips ? undefined : 'neil' }))
+  .filter(id => /^4\d{3}$/.test(id) && id >= '4101' && id <= '4185')
+  .map(value => ({ title: Clips[value], value }))
 
 function journey(name: string, stops: string[]): ICustomAnnouncementPreset<IStartOfJourneyOptions> {
   const callingAt = stops.slice(0, -1).map(stop => ({ crsCode: stop, name: STATIONS[stop].name, randomId: stop }))
@@ -150,8 +118,6 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
   readonly FILE_PREFIX = 'TPE/Neil and Caroline'
   readonly SYSTEM_TYPE = 'train'
   readonly DESCRIPTION = 'Generate TransPennine Express on-train announcements using real audio recordings.'
-
-  readonly voices = VOICES
 
   /** Stations are keyed by name, not CRS code, because some recordings are of places without one. */
   readonly Stations = STATIONS
@@ -209,14 +175,13 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
   }
 
   private async playDisruption(options: IDisruptionOptions, download: boolean = false): Promise<void> {
-    const { voice, disruption, compensation, station, reason } = options
-    const delay = DELAY_CLIPS[voice]
+    const { disruption, compensation, station, reason } = options
     const files: AudioItem[] =
       disruption === 'delayed'
         ? // "We are sorry that your journey has been delayed. You can claim …", "The delay was due to …"
-          [`${delay}${compensation}`, sentence(`${delay}90`), `${delay}${reason}`]
+          [compensation, sentence('4190'), reason]
         : // "This is a special announcement. Please note that this service will now terminate at …", "This was due to …"
-          ['3107', this.Stations[station].end, sentence(`${delay}91`), `${delay}${reason}`]
+          ['3107', this.Stations[station].end, sentence('4191'), reason]
 
     await this.playAudioFiles(files, download)
   }
@@ -224,7 +189,6 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
   readonly customAnnouncementTabs: Record<string, AnyCustomAnnouncementTab> = {
     startOfJourney: {
       name: 'Start of journey',
-      voice: 'neil',
       component: CustomAnnouncementPane,
       defaultState: { wording: '3002', terminatesAt: 'manchester-airport', callingAt: [] },
       props: {
@@ -292,7 +256,6 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
     } satisfies CustomAnnouncementTab<IStartOfJourneyOptions>,
     departingStation: {
       name: 'Departing station',
-      voice: 'neil',
       component: CustomAnnouncementPane,
       defaultState: { wording: '3006', terminatesAt: 'manchester-airport', nextStopWording: '3013', nextStation: 'huddersfield' },
       props: {
@@ -314,7 +277,6 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
     } satisfies CustomAnnouncementTab<IDepartingStationOptions>,
     approachingStation: {
       name: 'Approaching station',
-      voice: 'neil',
       component: CustomAnnouncementPane,
       defaultState: { wording: '3017', station: 'huddersfield', isTerminus: false, doors: '', care: '' },
       props: {
@@ -340,7 +302,6 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
     } satisfies CustomAnnouncementTab<IApproachingStationOptions>,
     atStation: {
       name: 'At station',
-      voice: 'neil',
       component: CustomAnnouncementPane,
       defaultState: { station: 'huddersfield', isTerminus: false, wording: '3006', terminatesAt: 'manchester-airport' },
       props: {
@@ -376,31 +337,25 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
     disruption: {
       name: 'Delays & disruption',
       component: CustomAnnouncementPane,
-      defaultState: { voice: 'neil', disruption: 'delayed', compensation: '89', station: 'leeds', reason: '41' },
+      defaultState: { disruption: 'delayed', compensation: '4189', station: 'leeds', reason: '4141' },
       props: {
         playHandler: this.playDisruption.bind(this),
         presets: [
-          { name: 'Over 15 minutes late, signalling fault', state: { reason: '41' } },
-          { name: 'Over 30 minutes late, broken down train', state: { compensation: '88', reason: '72' } },
-          { name: 'Over 15 minutes late, awaiting train crew', state: { reason: '01' } },
-          {
-            name: 'Terminating at Leeds, severe weather',
-            voice: 'neil',
-            state: { disruption: 'terminates early', station: 'leeds', reason: '62' },
-          },
+          { name: 'Over 15 minutes late, signalling fault', state: { reason: '4141' } },
+          { name: 'Over 30 minutes late, broken down train', state: { compensation: '4188', reason: '4172' } },
+          { name: 'Over 15 minutes late, awaiting train crew', state: { reason: '4101' } },
+          { name: 'Terminating at Leeds, severe weather', state: { disruption: 'terminates early', station: 'leeds', reason: '4162' } },
           {
             name: 'Terminating at Preston, overhead wires',
-            voice: 'neil',
-            state: { disruption: 'terminates early', station: 'preston', reason: '38' },
+            state: { disruption: 'terminates early', station: 'preston', reason: '4138' },
           },
         ],
         options: {
-          voice: { name: 'Voice', type: 'select', default: 'neil', options: VOICES },
           disruption: { name: 'Announcement', type: 'select', default: 'delayed', options: DISRUPTION_OPTIONS },
           compensation: {
             name: 'Compensation',
             type: 'select',
-            default: '89',
+            default: '4189',
             options: COMPENSATION_OPTIONS,
             onlyShowWhen: state => state.disruption === 'delayed',
           },
@@ -411,7 +366,7 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
             options: STATION_OPTIONS,
             onlyShowWhen: state => state.disruption === 'terminates early',
           },
-          reason: { name: 'Reason', type: 'select', default: '41', options: REASON_OPTIONS },
+          reason: { name: 'Reason', type: 'select', default: '4141', options: REASON_OPTIONS },
         },
       },
     } satisfies CustomAnnouncementTab<IDisruptionOptions>,
@@ -420,21 +375,21 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
       component: CustomButtonPane,
       props: {
         buttonSections: {
-          Emergency: voiceButtons({
+          Emergency: labelledButtons({
             'Stay on the train, wait for staff': '5015',
             'Emergency exits, above the doors': '5013',
             'Emergency exits, in the vestibules': '5014',
           }),
-          'Safety & security': voiceButtons({
-            'See it, say it, sorted': ['5111', '5011'],
-            'CCTV, report anything suspicious': ['5112', '5012'],
+          'Safety & security': labelledButtons({
+            'CCTV, report anything suspicious': '5011',
+            'CCTV, report anything suspicious (alternate)': '5012',
             'Be extra vigilant': '6012',
             'Slippery steps and platforms': '6013',
             'Mind the step down': '5001',
             'Mind the gap': '5002',
             'Larger step than usual, use the handrails': '5003',
           }),
-          Doors: voiceButtons({
+          Doors: labelledButtons({
             'Use the doors on the left': '1222',
             'Use the doors on the right': '1223',
             'Doors on the left, in the direction of travel': '1098',
@@ -445,7 +400,7 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
             'Carriage doors will not open here': '1092',
             'Carriage doors will not open at the next station': '1097',
           }),
-          'Short platform, here': voiceButtons({
+          'Short platform, here': labelledButtons({
             'Front five coaches only': '5021',
             'Front four coaches only': '5022',
             'Front three coaches only': '5023',
@@ -458,7 +413,7 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
             'Not this coach, move back two': '5041',
             'Not this part of the train': '5043',
           }),
-          'Short platform, next station': voiceButtons({
+          'Short platform, next station': labelledButtons({
             'Front five coaches only': '5027',
             'Front four coaches only': '5028',
             'Front three coaches only': '5029',
@@ -475,13 +430,13 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
             'Not the rear two coaches': '5006',
             'Not the front carriage': '5017',
           }),
-          'On board': voiceButtons({
+          'On board': labelledButtons({
             'No smoking or vaping': '6002',
             'Keep aisles and doorways clear': '6006',
             'Attaching to another train': '6001',
             'Some stations have short platforms': '5019',
           }),
-          'First class': voiceButtons({
+          'First class': labelledButtons({
             'In coach C': '3078',
             'In coach E': '3079',
             'In coach G': '3080',
@@ -489,7 +444,7 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
             'In coaches C and G': '3082',
             'In coaches E and K': '3083',
           }),
-          'This is coach…': voiceButtons({
+          'This is coach…': labelledButtons({
             'Coach A': '1073',
             'Coach B': '1074',
             'Coach C': '1075',
@@ -503,23 +458,20 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
             'Coach U': '1072',
             'Coach X': '1071',
           }),
-          Tickets: voiceButtons({
+          Tickets: labelledButtons({
             'Full ticket check': '6003',
             'Advance tickets, additional charge': '3015',
             'Advance tickets, reminder': '3016',
-            'Keep your ticket to leave the station': ['3058', '3096'],
-            'Keep your ticket for the automatic gates': ['3059', '3097'],
-            'Ticket gates at this station': ['3060', '3098'],
+            'Keep your ticket to leave the station': '3058',
+            'Ticket gates at this station': '3060',
           }),
-          'Leaving the train': voiceButtons({
-            'Check you have everything': ['3056', '3094'],
-            'Check bags, retain your tickets': ['3051', '3089'],
-            'Check bags, keep hold of your tickets': ['3052', '3090'],
-            'Use the lifts with heavy luggage': ['3057', '3095'],
-            'Arriving at Manchester Airport shortly': ['3100', '3023'],
+          'Leaving the train': labelledButtons({
+            'Check you have everything': '3056',
+            'Check bags, cases and tickets': '3051',
+            'Use the lifts with heavy luggage': '3057',
             'Approaching Manchester Airport': '3024',
           }),
-          'You can change here for…': voiceButtons({
+          'You can change here for…': labelledButtons({
             'Liverpool John Lennon Airport': '3070',
             'Edinburgh Airport': '3071',
             Metrolink: '3072',
@@ -527,7 +479,7 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
             'Tyne and Wear Metro': '3074',
             'Local buses': '3109',
           }),
-          Dividing: voiceButtons({
+          Dividing: labelledButtons({
             'At Leeds': '3027',
             'At York': '3028',
             'At Newcastle': '3029',
@@ -537,33 +489,33 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
             'At Carlisle': '3033',
             'Check you are in the correct portion': '3045',
           }),
-          'Delays & compensation': voiceButtons({
-            'Service delayed over 15 minutes': ['4187', '4087'],
-            'Service delayed over 30 minutes': ['4186', '4086'],
-            'Journey delayed over 15 minutes': ['4189', '4089'],
-            'Journey delayed over 30 minutes': ['4188', '4088'],
+          'Delays & compensation': labelledButtons({
+            'Service delayed over 15 minutes': '4087',
+            'Service delayed over 30 minutes': '4086',
+            'Journey delayed over 15 minutes': '4189',
+            'Journey delayed over 30 minutes': '4188',
           }),
-          'Toilets out of service': voiceButtons({
+          'Toilets out of service': labelledButtons({
             'No toilets on this train': '6007',
             'Rear coach, use the centre': '6008',
             'Front coach, use the centre': '6009',
             'Centre coach, use the front': '6010',
             'Centre coach, use the rear': '6011',
           }),
-          'Inside the toilet': voiceButtons({
+          'Inside the toilet': labelledButtons({
             'Remember to lock the door': '1084',
             'The door is locked': '1086',
             'The door is unlocked': '1087',
             Occupied: '1088',
             'Out of service': '1085',
           }),
-          'Thanks & welcome': voiceButtons({
+          'Thanks & welcome': labelledButtons({
             'Welcome to TransPennine Express': '3001',
             'Thank you for travelling': '3061',
             'Have a pleasant onward journey': '3063',
             'We hope you have a great onward journey': '3064',
           }),
-          Staff: voiceButtons({
+          Staff: labelledButtons({
             'Conductor, contact the driver': '6005',
             'Staff announcement: conductor, contact the driver': '1089',
             'Answer the intercom': '6004',
@@ -574,6 +526,6 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
         },
       },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips, voiceOf),
+    library: clipLibraryTab(this, Clips),
   }
 }
