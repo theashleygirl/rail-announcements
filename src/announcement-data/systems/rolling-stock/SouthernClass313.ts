@@ -43,6 +43,12 @@ const stationOptions = (pitch: 'high' | 'low') =>
 const HIGH_STATION_OPTIONS = stationOptions('high')
 const LOW_STATION_OPTIONS = stationOptions('low')
 
+/** The stations a train can call at or end at, greying out Imperial Wharf as the final stop. */
+const CALLING_OPTIONS = LOW_STATION_OPTIONS.map(option => ({
+  ...option,
+  unrecorded: ({ isFinalStop }: { isFinalStop: boolean }) => isFinalStop && !(`stations.high.${option.value}` in Clips),
+}))
+
 /** Newhaven Marine is closed, so it isn't in the national station list and needs its name supplying. */
 const AdditionalStations = LOW_STATION_OPTIONS.filter(({ value }) => value === 'NVM')
 
@@ -216,7 +222,7 @@ export default class SouthernClass313 extends TrainAnnouncementSystem {
         ],
         options: {
           wording: { name: 'Next stop wording', type: 'select', default: APPROACHING, options: APPROACHING_OPTIONS },
-          stationCode: { name: 'Station', type: 'select', default: 'HOV', options: LOW_STATION_OPTIONS },
+          stationCode: { name: 'Station', type: 'select', default: 'HOV', options: CALLING_OPTIONS },
           isFinalStop: { name: 'Final stop for this service', type: 'boolean', default: false },
           mindTheGap: { name: 'Mind the gap', type: 'boolean', default: false },
         },
@@ -237,7 +243,7 @@ export default class SouthernClass313 extends TrainAnnouncementSystem {
           { name: 'Seaford (terminating)', state: { stationCode: 'SEF', isFinalStop: true } },
         ],
         options: {
-          stationCode: { name: 'This station', type: 'select', default: 'BTN', options: LOW_STATION_OPTIONS },
+          stationCode: { name: 'This station', type: 'select', default: 'BTN', options: CALLING_OPTIONS },
           isFinalStop: { name: 'Final stop for this service', type: 'boolean', default: false },
           wording: {
             name: 'Service wording',

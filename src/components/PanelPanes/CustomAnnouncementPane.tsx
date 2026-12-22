@@ -330,7 +330,7 @@ function CustomAnnouncementPane({
     )
   }
 
-  // What the chosen voice can't say, if anything: the whole tab, or the choices made in it.
+  // What wasn't recorded, if anything: the whole tab, or the choices made in it.
   const tab = AnnouncementSystemInstance.customAnnouncementTabs[tabId]
   const unrecorded = tab && !inVoice(tab, voice) ? [name] : unrecordedOptions(options, optionsState, voice)
   const canPlay = !isPlayingAnnouncement && unrecorded.length === 0
@@ -489,7 +489,7 @@ function CustomAnnouncementPane({
 
       {unrecorded.length > 0 && (
         <p role="status" css={{ marginTop: 16, marginBottom: 0 }}>
-          {NOT_RECORDED}: {unrecorded.join(', ')}.
+          {voice ? NOT_RECORDED : 'Not recorded'}: {unrecorded.join(', ')}.
         </p>
       )}
 

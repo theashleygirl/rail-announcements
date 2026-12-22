@@ -6,7 +6,7 @@ import { NOT_RECORDED } from '@helpers/voices'
 interface TabProps {
   tabNames: string[]
   tabItems: React.ReactElement[]
-  /** The names of the tabs to grey out. */
+  /** The names of the tabs to grey out. The open one stays focusable, as it's how a keyboard reaches the others. */
   disabledTabNames?: string[]
   customKeyPrefix?: string
   selectedTabIndex: number
@@ -60,7 +60,8 @@ const Tabs = React.memo(({ tabNames, tabItems, disabledTabNames, customKeyPrefix
           <Tab
             key={`${i}__${name}`}
             className="native-button"
-            disabled={disabledTabNames?.includes(name)}
+            disabled={disabledTabNames?.includes(name) && i !== selectedTabIndex}
+            data-greyed-out={disabledTabNames?.includes(name) || undefined}
             title={disabledTabNames?.includes(name) ? NOT_RECORDED : undefined}
             css={{
               font: 'inherit',
@@ -98,8 +99,11 @@ const Tabs = React.memo(({ tabNames, tabItems, disabledTabNames, customKeyPrefix
                 border: `2px solid #000`,
               },
 
-              '&:disabled': {
+              '&[data-greyed-out]': {
                 opacity: 0.4,
+              },
+
+              '&:disabled': {
                 cursor: 'not-allowed',
 
                 '&::after': {

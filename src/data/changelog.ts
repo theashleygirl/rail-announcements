@@ -615,6 +615,7 @@ const changelog: IChangelogVersion[] = [
       '[Tyne and Wear Metro] Add station, on-train and ticket machine announcements',
       '[Bee Network] Add Greater Manchester bus announcements',
     ],
+    fixes: ['[Class 390] Fix shared links not opening', 'Fix the announcement sets on the homepage having no name for screen readers'],
   },
 ]
 

@@ -81,8 +81,11 @@ interface ISelectOptions<Value, State extends AnnouncementState> extends IOption
   name: string
   type: 'select'
   default: Extract<Value, string>
-  /** A choice's `voice` is the only one of the system's `voices` which recorded it. The choice is greyed out in the others. */
-  options: { title: string; value: Extract<Value, string>; voice?: string }[]
+  /**
+   * A choice's `voice` is the only one of the system's `voices` which recorded it. The choice is greyed out in the others. `unrecorded` greys it
+   * out for some choices of the tab's other options.
+   */
+  options: { title: string; value: Extract<Value, string>; voice?: string; unrecorded?: (activeState: State) => boolean }[]
 }
 
 interface IBooleanOptions<Value, State extends AnnouncementState> extends IOptionsCommon<State> {

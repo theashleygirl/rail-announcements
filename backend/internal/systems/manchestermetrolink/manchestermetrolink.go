@@ -49,6 +49,20 @@ func (s *System) serviceTo(destination, via string) []plan.Clip {
 	return plan.IDs("m5000.D"+destination, "m5000."+via+"VIA")
 }
 
+// noteClips plays "This service will not stop at …" as a sentence of its own.
+// Every other note carries on the sentence before it: "… where passengers
+// should change for …".
+func noteClips(note string) []plan.Clip {
+	switch note {
+	case "":
+		return nil
+	case "CN20", "CN21", "CN22", "CN23":
+		return []plan.Clip{shared.Sentence("m5000." + note)}
+	default:
+		return plan.IDs("m5000." + note)
+	}
+}
+
 type startOfJourneyOptions struct {
 	Destination string `json:"destination"`
 	Via         string `json:"via"`
@@ -67,10 +81,7 @@ type departingStopOptions struct {
 
 func (s *System) departingStop(o departingStopOptions) ([]plan.Clip, error) {
 	clips := append(s.serviceTo(o.Destination, o.Via), shared.Sentence("m5000."+o.NextStop))
-	if o.Note != "" {
-		clips = append(clips, plan.Clip{ID: "m5000." + o.Note})
-	}
-	return clips, nil
+	return append(clips, noteClips(o.Note)...), nil
 }
 
 type approachingStopOptions struct {
@@ -79,11 +90,7 @@ type approachingStopOptions struct {
 }
 
 func approachingStop(o approachingStopOptions) ([]plan.Clip, error) {
-	clips := plan.IDs("m5000." + o.Stop)
-	if o.Note != "" {
-		clips = append(clips, plan.Clip{ID: "m5000." + o.Note})
-	}
-	return clips, nil
+	return append(plan.IDs("m5000."+o.Stop), noteClips(o.Note)...), nil
 }
 
 type atStopOptions struct {

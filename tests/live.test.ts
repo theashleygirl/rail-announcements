@@ -2610,3 +2610,11 @@ test('coach facility flags retain unknown, true and false on announcements and r
   }
   assert.deepEqual(decodeServerMessage(new Uint8Array(encodeServerMessage(changed))), changed)
 })
+
+import { AllAnnouncementSystems } from '../src/announcement-data/AllSystems'
+import systemPaths from '../src/data/systemPaths'
+
+test('a shared link to any system finds its page', () => {
+  const missing = AllAnnouncementSystems.map(System => new System().ID).filter(id => !systemPaths[id])
+  assert.deepEqual(missing, [])
+})
