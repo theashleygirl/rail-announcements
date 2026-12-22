@@ -1,0 +1,55 @@
+{
+ "DESCRIPTION": "Generate Blackpool tram on-board announcements using real audio recordings of Andy Mitchell and Bryan Lindop.",
+ "voices": [
+  {
+   "title": "Andy Mitchell",
+   "value": "andy"
+  },
+  {
+   "title": "Bryan Lindop",
+   "value": "bryan"
+  }
+ ],
+ "AUDIO_CDN": "https://cdn.railannouncements.co.uk",
+ "livePlayback": null,
+ "NAME": "Blackpool Trams",
+ "ID": "BLACKPOOL_TRAMS_V1",
+ "FILE_PREFIX": "Blackpool Trams",
+ "SYSTEM_TYPE": "train",
+ "BryanStops": [
+  "fleetwood-ferry",
+  "victoria-street",
+  "london-street",
+  "fishermans-walk",
+  "stanley-road",
+  "lindel-road",
+  "heathfield-road",
+  "broadwater",
+  "rossall-square",
+  "rossall-school",
+  "thornton-gate",
+  "west-drive",
+  "cleveleys",
+  "anchorsholme-lane",
+  "little-bispham",
+  "norbreck",
+  "sandhurst-avenue",
+  "bispham",
+  "cavendish-road",
+  "lowther-avenue",
+  "uncle-toms-cabin",
+  "cliffs-hotel",
+  "gynn-square",
+  "wilton-parade",
+  "north-pier",
+  "tower",
+  "central-pier",
+  "manchester-square",
+  "waterloo-road",
+  "south-pier",
+  "pleasure-beach",
+  "burlington-road-west",
+  "harrow-place",
+  "starr-gate"
+ ]
+}

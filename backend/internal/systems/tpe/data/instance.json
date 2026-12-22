@@ -1,0 +1,1669 @@
+{
+ "DESCRIPTION": "Generate TransPennine Express on-train announcements using real audio recordings.",
+ "AUDIO_CDN": "https://cdn.railannouncements.co.uk",
+ "livePlayback": null,
+ "NAME": "TransPennine Express",
+ "ID": "TPE_V1",
+ "FILE_PREFIX": "TPE/Neil and Caroline",
+ "SYSTEM_TYPE": "train",
+ "Stations": {
+  "acklington": {
+   "name": "Acklington",
+   "end": "e.acklington",
+   "mid": "m.acklington"
+  },
+  "adlington": {
+   "name": "Adlington",
+   "end": "2001",
+   "mid": "2002"
+  },
+  "alfreton": {
+   "name": "Alfreton",
+   "end": "2005",
+   "mid": "2006"
+  },
+  "alnmouth": {
+   "name": "Alnmouth",
+   "end": "2391",
+   "mid": "2392"
+  },
+  "althorpe": {
+   "name": "Althorpe",
+   "end": "2003",
+   "mid": "2004"
+  },
+  "ashton-under-lyne": {
+   "name": "Ashton-Under-Lyne",
+   "end": "2007",
+   "mid": "2008"
+  },
+  "bamford": {
+   "name": "Bamford",
+   "end": "2009",
+   "mid": "2424"
+  },
+  "barnetby": {
+   "name": "Barnetby",
+   "end": "2010",
+   "mid": "2011"
+  },
+  "barnsley": {
+   "name": "Barnsley",
+   "end": "2012",
+   "mid": "2013"
+  },
+  "barrow-in-furness": {
+   "name": "Barrow-in-Furness",
+   "end": "2014",
+   "mid": "2015"
+  },
+  "barton-on-humber": {
+   "name": "Barton-on-Humber",
+   "end": "2016",
+   "mid": "2017"
+  },
+  "batley": {
+   "name": "Batley",
+   "end": "2018",
+   "mid": "2019"
+  },
+  "belper": {
+   "name": "Belper",
+   "end": "2438",
+   "mid": "2439"
+  },
+  "berwick-upon-tweed": {
+   "name": "Berwick-upon-Tweed",
+   "end": "2020",
+   "mid": "2021"
+  },
+  "beverley": {
+   "name": "Beverley",
+   "end": "2022",
+   "mid": "2023"
+  },
+  "billingham": {
+   "name": "Billingham",
+   "end": "e.billingham",
+   "mid": "m.billingham"
+  },
+  "birchwood": {
+   "name": "Birchwood",
+   "end": "2024",
+   "mid": "2025"
+  },
+  "blackburn": {
+   "name": "Blackburn",
+   "end": "2026",
+   "mid": "2026"
+  },
+  "blackpool": {
+   "name": "Blackpool",
+   "end": "2027",
+   "mid": "2027"
+  },
+  "blackrod": {
+   "name": "Blackrod",
+   "end": "2030",
+   "mid": "2031"
+  },
+  "bolton": {
+   "name": "Bolton",
+   "end": "2032",
+   "mid": "2033"
+  },
+  "bradford": {
+   "name": "Bradford",
+   "end": "2034",
+   "mid": "2034"
+  },
+  "bradford-interchange": {
+   "name": "Bradford Interchange",
+   "end": "2035",
+   "mid": "2036"
+  },
+  "bridlington": {
+   "name": "Bridlington",
+   "end": "2428",
+   "mid": "2429"
+  },
+  "brighouse": {
+   "name": "Brighouse",
+   "end": "2037",
+   "mid": "2038"
+  },
+  "broad-green": {
+   "name": "Broad Green",
+   "end": "2039",
+   "mid": "2040"
+  },
+  "broomfleet": {
+   "name": "Broomfleet",
+   "end": "2041",
+   "mid": "2042"
+  },
+  "brough": {
+   "name": "Brough",
+   "end": "2043",
+   "mid": "2044"
+  },
+  "buckshaw-parkway": {
+   "name": "Buckshaw Parkway",
+   "end": "2045",
+   "mid": "2046"
+  },
+  "burnage": {
+   "name": "Burnage",
+   "end": "2047",
+   "mid": "2048"
+  },
+  "burneside": {
+   "name": "Burneside",
+   "end": "2049",
+   "mid": "2050"
+  },
+  "burnley": {
+   "name": "Burnley",
+   "end": "2051",
+   "mid": "2052"
+  },
+  "carlisle": {
+   "name": "Carlisle",
+   "end": "2053",
+   "mid": "2054"
+  },
+  "carstairs": {
+   "name": "Carstairs",
+   "end": "2055",
+   "mid": "2056"
+  },
+  "castleford": {
+   "name": "Castleford",
+   "end": "e.castleford",
+   "mid": "m.castleford"
+  },
+  "castleton": {
+   "name": "Castleton",
+   "end": "2057",
+   "mid": "2058"
+  },
+  "chathill": {
+   "name": "Chathill",
+   "end": "e.chathill",
+   "mid": "m.chathill"
+  },
+  "chester-le-street": {
+   "name": "Chester-le-Street",
+   "end": "2059",
+   "mid": "2060"
+  },
+  "chesterfield": {
+   "name": "Chesterfield",
+   "end": "2061",
+   "mid": "2062"
+  },
+  "chinley": {
+   "name": "Chinley",
+   "end": "2063",
+   "mid": "2064"
+  },
+  "chorley": {
+   "name": "Chorley",
+   "end": "2065",
+   "mid": "2066"
+  },
+  "church-fenton": {
+   "name": "Church Fenton",
+   "end": "2067",
+   "mid": "2068"
+  },
+  "cleethorpes": {
+   "name": "Cleethorpes",
+   "end": "2069",
+   "mid": "2070"
+  },
+  "colne": {
+   "name": "Colne",
+   "end": "2071",
+   "mid": "2071"
+  },
+  "conisbrough": {
+   "name": "Conisbrough",
+   "end": "2073",
+   "mid": "2074"
+  },
+  "cottingham": {
+   "name": "Cottingham",
+   "end": "2434",
+   "mid": "2435"
+  },
+  "cottingley": {
+   "name": "Cottingley",
+   "end": "2075",
+   "mid": "2076"
+  },
+  "cramlington": {
+   "name": "Cramlington",
+   "end": "e.cramlington",
+   "mid": "m.cramlington"
+  },
+  "crewe": {
+   "name": "Crewe",
+   "end": "2077",
+   "mid": "2078"
+  },
+  "crossgates": {
+   "name": "Crossgates",
+   "end": "2079",
+   "mid": "2080"
+  },
+  "crowle": {
+   "name": "Crowle",
+   "end": "2081",
+   "mid": "2082"
+  },
+  "cumbernauld": {
+   "name": "Cumbernauld",
+   "end": "2393",
+   "mid": "2394"
+  },
+  "darlington": {
+   "name": "Darlington",
+   "end": "2083",
+   "mid": "2084"
+  },
+  "deansgate": {
+   "name": "Deansgate",
+   "end": "2085",
+   "mid": "2086"
+  },
+  "deighton": {
+   "name": "Deighton",
+   "end": "2087",
+   "mid": "2088"
+  },
+  "derby": {
+   "name": "Derby",
+   "end": "2089",
+   "mid": "2090"
+  },
+  "dewsbury": {
+   "name": "Dewsbury",
+   "end": "2091",
+   "mid": "2092"
+  },
+  "doncaster": {
+   "name": "Doncaster",
+   "end": "2093",
+   "mid": "2094"
+  },
+  "dore-and-totley": {
+   "name": "Dore and Totley",
+   "end": "2095",
+   "mid": "2096"
+  },
+  "drem": {
+   "name": "Drem",
+   "end": "e.drem",
+   "mid": "m.drem"
+  },
+  "driffield": {
+   "name": "Driffield",
+   "end": "2430",
+   "mid": "2431"
+  },
+  "dronfield": {
+   "name": "Dronfield",
+   "end": "2097",
+   "mid": "2098"
+  },
+  "dunbar": {
+   "name": "Dunbar",
+   "end": "2099",
+   "mid": "2100"
+  },
+  "durham": {
+   "name": "Durham",
+   "end": "2101",
+   "mid": "2102"
+  },
+  "eaglescliffe": {
+   "name": "Eaglescliffe",
+   "end": "2103",
+   "mid": "2104"
+  },
+  "earlestown": {
+   "name": "Earlestown",
+   "end": "2105",
+   "mid": "2106"
+  },
+  "east-didsbury": {
+   "name": "East Didsbury",
+   "end": "2107",
+   "mid": "2108"
+  },
+  "east-garforth": {
+   "name": "East Garforth",
+   "end": "2109",
+   "mid": "2110"
+  },
+  "east-linton": {
+   "name": "East Linton",
+   "end": "e.east-linton",
+   "mid": "m.east-linton"
+  },
+  "east-midlands-parkway": {
+   "name": "East Midlands Parkway",
+   "end": "2111",
+   "mid": "2112"
+  },
+  "eastrington": {
+   "name": "Eastrington",
+   "end": "2113",
+   "mid": "2114"
+  },
+  "eccles": {
+   "name": "Eccles",
+   "end": "2115",
+   "mid": "2116"
+  },
+  "edale": {
+   "name": "Edale",
+   "end": "2117",
+   "mid": "2118"
+  },
+  "edge-hill": {
+   "name": "Edge Hill",
+   "end": "2119",
+   "mid": "2120"
+  },
+  "edinburgh": {
+   "name": "Edinburgh",
+   "end": "2121",
+   "mid": "2122"
+  },
+  "edinburgh-haymarket": {
+   "name": "Edinburgh Haymarket",
+   "end": "2395",
+   "mid": "2396"
+  },
+  "edinburgh-waverley": {
+   "name": "Edinburgh Waverley",
+   "end": "2123",
+   "mid": "2124"
+  },
+  "ely": {
+   "name": "Ely",
+   "end": "2125",
+   "mid": "2126"
+  },
+  "euxton-balshaw-lane": {
+   "name": "Euxton Balshaw Lane",
+   "end": "2127",
+   "mid": "2128"
+  },
+  "falkirk-grahamston": {
+   "name": "Falkirk Grahamston",
+   "end": "2129",
+   "mid": "2130"
+  },
+  "ferriby": {
+   "name": "Ferriby",
+   "end": "2131",
+   "mid": "2132"
+  },
+  "filey": {
+   "name": "Filey",
+   "end": "2445",
+   "mid": "2446"
+  },
+  "garforth": {
+   "name": "Garforth",
+   "end": "2133",
+   "mid": "2134"
+  },
+  "gatley": {
+   "name": "Gatley",
+   "end": "2135",
+   "mid": "2136"
+  },
+  "gilberdyke": {
+   "name": "Gilberdyke",
+   "end": "2137",
+   "mid": "2138"
+  },
+  "glasgow-central": {
+   "name": "Glasgow Central",
+   "end": "2141",
+   "mid": "2142"
+  },
+  "goole": {
+   "name": "Goole",
+   "end": "2143",
+   "mid": "2144"
+  },
+  "grantham": {
+   "name": "Grantham",
+   "end": "2149",
+   "mid": "2150"
+  },
+  "great-coates": {
+   "name": "Great Coates",
+   "end": "2151",
+   "mid": "2152"
+  },
+  "greenfield": {
+   "name": "Greenfield",
+   "end": "2153",
+   "mid": "2154"
+  },
+  "grimsby-docks": {
+   "name": "Grimsby Docks",
+   "end": "2147",
+   "mid": "2148"
+  },
+  "grimsby-town": {
+   "name": "Grimsby Town",
+   "end": "2145",
+   "mid": "2146"
+  },
+  "grindleford": {
+   "name": "Grindleford",
+   "end": "2155",
+   "mid": "2156"
+  },
+  "guide-bridge": {
+   "name": "Guide Bridge",
+   "end": "2157",
+   "mid": "2158"
+  },
+  "habrough": {
+   "name": "Habrough",
+   "end": "2159",
+   "mid": "2160"
+  },
+  "harrogate": {
+   "name": "Harrogate",
+   "end": "2161",
+   "mid": "2162"
+  },
+  "hartlepool": {
+   "name": "Hartlepool",
+   "end": "2440",
+   "mid": "2441"
+  },
+  "hatfield-and-stainforth": {
+   "name": "Hatfield and Stainforth",
+   "end": "2163",
+   "mid": "2164"
+  },
+  "hathersage": {
+   "name": "Hathersage",
+   "end": "2165",
+   "mid": "2166"
+  },
+  "haxby": {
+   "name": "Haxby",
+   "end": "2167",
+   "mid": "2168"
+  },
+  "haymarket": {
+   "name": "Haymarket",
+   "end": "2169",
+   "mid": "2170"
+  },
+  "hazel-grove": {
+   "name": "Hazel Grove",
+   "end": "2171",
+   "mid": "2172"
+  },
+  "heald-green": {
+   "name": "Heald Green",
+   "end": "2173",
+   "mid": "2174"
+  },
+  "healing": {
+   "name": "Healing",
+   "end": "2175",
+   "mid": "2176"
+  },
+  "hebden-bridge": {
+   "name": "Hebden Bridge",
+   "end": "2177",
+   "mid": "2178"
+  },
+  "hessle": {
+   "name": "Hessle",
+   "end": "2179",
+   "mid": "2180"
+  },
+  "heworth": {
+   "name": "Heworth",
+   "end": "e.heworth",
+   "mid": "m.heworth"
+  },
+  "hope": {
+   "name": "Hope",
+   "end": "2181",
+   "mid": "2182"
+  },
+  "horden": {
+   "name": "Horden",
+   "end": "e.horden",
+   "mid": "m.horden"
+  },
+  "horwich-parkway": {
+   "name": "Horwich Parkway",
+   "end": "2183",
+   "mid": "2184"
+  },
+  "howden": {
+   "name": "Howden",
+   "end": "2185",
+   "mid": "2186"
+  },
+  "huddersfield": {
+   "name": "Huddersfield",
+   "end": "2187",
+   "mid": "2188"
+  },
+  "hull": {
+   "name": "Hull",
+   "end": "2189",
+   "mid": "2190"
+  },
+  "hunmanby": {
+   "name": "Hunmanby",
+   "end": "2426",
+   "mid": "2427"
+  },
+  "hunts-cross": {
+   "name": "Hunts Cross",
+   "end": "2191",
+   "mid": "2192"
+  },
+  "huyton": {
+   "name": "Huyton",
+   "end": "2193",
+   "mid": "2194"
+  },
+  "ilkeston": {
+   "name": "Ilkeston",
+   "end": "2397",
+   "mid": "2398"
+  },
+  "ilkley": {
+   "name": "Ilkley",
+   "end": "2195",
+   "mid": "2196"
+  },
+  "irlam": {
+   "name": "Irlam",
+   "end": "2197",
+   "mid": "2798"
+  },
+  "kendal": {
+   "name": "Kendal",
+   "end": "2199",
+   "mid": "2200"
+  },
+  "kirk-sandall": {
+   "name": "Kirk Sandall",
+   "end": "2201",
+   "mid": "2202"
+  },
+  "lancaster": {
+   "name": "Lancaster",
+   "end": "2203",
+   "mid": "2204"
+  },
+  "lea-green": {
+   "name": "Lea Green",
+   "end": "2205",
+   "mid": "2206"
+  },
+  "leeds": {
+   "name": "Leeds",
+   "end": "2207",
+   "mid": "2208"
+  },
+  "leicester": {
+   "name": "Leicester",
+   "end": "2209",
+   "mid": "2210"
+  },
+  "leyland": {
+   "name": "Leyland",
+   "end": "2211",
+   "mid": "2212"
+  },
+  "lincoln": {
+   "name": "Lincoln",
+   "end": "2408",
+   "mid": "2408"
+  },
+  "littleborough": {
+   "name": "Littleborough",
+   "end": "2215",
+   "mid": "2216"
+  },
+  "liverpool-john-lennon-airport": {
+   "name": "Liverpool John Lennon Airport",
+   "end": "2220",
+   "mid": "2220"
+  },
+  "liverpool-lime-street": {
+   "name": "Liverpool Lime Street",
+   "end": "2213",
+   "mid": "2214"
+  },
+  "liverpool-south-parkway": {
+   "name": "Liverpool South Parkway",
+   "end": "2217",
+   "mid": "2218"
+  },
+  "liverpool-south-parkway-for-liverpool-john-lennon-airport": {
+   "name": "Liverpool South Parkway for Liverpool John Lennon Airport",
+   "end": "2219",
+   "mid": "2219"
+  },
+  "lockerbie": {
+   "name": "Lockerbie",
+   "end": "2221",
+   "mid": "2222"
+  },
+  "london-king-s-cross": {
+   "name": "London King's Cross",
+   "end": "2227",
+   "mid": "2228"
+  },
+  "london-st-pancras": {
+   "name": "London St Pancras",
+   "end": "2229",
+   "mid": "2229"
+  },
+  "longbeck": {
+   "name": "Longbeck",
+   "end": "2223",
+   "mid": "2224"
+  },
+  "longniddry": {
+   "name": "Longniddry",
+   "end": "e.longniddry",
+   "mid": "m.longniddry"
+  },
+  "lostock": {
+   "name": "Lostock",
+   "end": "2230",
+   "mid": "2231"
+  },
+  "loughborough": {
+   "name": "Loughborough",
+   "end": "2232",
+   "mid": "2233"
+  },
+  "malton": {
+   "name": "Malton",
+   "end": "2234",
+   "mid": "2235"
+  },
+  "manchester-airport": {
+   "name": "Manchester Airport",
+   "end": "2236",
+   "mid": "2237"
+  },
+  "manchester-oxford-road": {
+   "name": "Manchester Oxford Road",
+   "end": "2238",
+   "mid": "2239"
+  },
+  "manchester-piccadilly": {
+   "name": "Manchester Piccadilly",
+   "end": "2240",
+   "mid": "2241"
+  },
+  "manchester-victoria": {
+   "name": "Manchester Victoria",
+   "end": "2242",
+   "mid": "2243"
+  },
+  "manors": {
+   "name": "Manors",
+   "end": "e.manors",
+   "mid": "m.manors"
+  },
+  "marsden": {
+   "name": "Marsden",
+   "end": "2244",
+   "mid": "2245"
+  },
+  "marske": {
+   "name": "Marske",
+   "end": "2246",
+   "mid": "2247"
+  },
+  "mauldeth-road": {
+   "name": "Mauldeth Road",
+   "end": "2248",
+   "mid": "2249"
+  },
+  "meadowhall": {
+   "name": "Meadowhall",
+   "end": "2250",
+   "mid": "2251"
+  },
+  "mexborough": {
+   "name": "Mexborough",
+   "end": "2252",
+   "mid": "2253"
+  },
+  "micklefield": {
+   "name": "Micklefield",
+   "end": "2254",
+   "mid": "2255"
+  },
+  "middlesbrough": {
+   "name": "Middlesbrough",
+   "end": "2256",
+   "mid": "2257"
+  },
+  "mirfield": {
+   "name": "Mirfield",
+   "end": "2258",
+   "mid": "2259"
+  },
+  "morecambe": {
+   "name": "Morecambe",
+   "end": "2264",
+   "mid": "2265"
+  },
+  "morley": {
+   "name": "Morley",
+   "end": "2260",
+   "mid": "2261"
+  },
+  "morpeth": {
+   "name": "Morpeth",
+   "end": "2262",
+   "mid": "2263"
+  },
+  "mossley": {
+   "name": "Mossley",
+   "end": "2266",
+   "mid": "2267"
+  },
+  "motherwell": {
+   "name": "Motherwell",
+   "end": "2268",
+   "mid": "2269"
+  },
+  "musselburgh": {
+   "name": "Musselburgh",
+   "end": "e.musselburgh",
+   "mid": "m.musselburgh"
+  },
+  "mytholmroyd": {
+   "name": "Mytholmroyd",
+   "end": "2270",
+   "mid": "2271"
+  },
+  "new-clee": {
+   "name": "New Clee",
+   "end": "2274",
+   "mid": "2275"
+  },
+  "newcastle": {
+   "name": "Newcastle",
+   "end": "2280",
+   "mid": "2281"
+  },
+  "newton-le-willows": {
+   "name": "Newton-le-Willows",
+   "end": "2282",
+   "mid": "2283"
+  },
+  "normanton": {
+   "name": "Normanton",
+   "end": "e.normanton",
+   "mid": "m.normanton"
+  },
+  "northallerton": {
+   "name": "Northallerton",
+   "end": "2284",
+   "mid": "2285"
+  },
+  "norwich": {
+   "name": "Norwich",
+   "end": "2276",
+   "mid": "2277"
+  },
+  "nottingham": {
+   "name": "Nottingham",
+   "end": "2278",
+   "mid": "2279"
+  },
+  "ormskirk": {
+   "name": "Ormskirk",
+   "end": "2286",
+   "mid": "2286"
+  },
+  "oxenholme": {
+   "name": "Oxenholme",
+   "end": "2287",
+   "mid": "2288"
+  },
+  "oxenholme-lake-district": {
+   "name": "Oxenholme Lake District",
+   "end": "2420",
+   "mid": "2420"
+  },
+  "patricroft": {
+   "name": "Patricroft",
+   "end": "2289",
+   "mid": "2290"
+  },
+  "pegswood": {
+   "name": "Pegswood",
+   "end": "e.pegswood",
+   "mid": "m.pegswood"
+  },
+  "penrith": {
+   "name": "Penrith",
+   "end": "2291",
+   "mid": "2292"
+  },
+  "penrith-north-lakes": {
+   "name": "Penrith North Lakes",
+   "end": "2293",
+   "mid": "2294"
+  },
+  "peterborough": {
+   "name": "Peterborough",
+   "end": "2295",
+   "mid": "2296"
+  },
+  "preston": {
+   "name": "Preston",
+   "end": "2297",
+   "mid": "2298"
+  },
+  "prestonpans": {
+   "name": "Prestonpans",
+   "end": "e.prestonpans",
+   "mid": "m.prestonpans"
+  },
+  "rainhill": {
+   "name": "Rainhill",
+   "end": "2299",
+   "mid": "2300"
+  },
+  "ravensthorpe": {
+   "name": "Ravensthorpe",
+   "end": "2301",
+   "mid": "2302"
+  },
+  "redcar-british-steel": {
+   "name": "Redcar British Steel",
+   "end": "2305",
+   "mid": "2306"
+  },
+  "redcar-central": {
+   "name": "Redcar Central",
+   "end": "2303",
+   "mid": "2304"
+  },
+  "redcar-east": {
+   "name": "Redcar East",
+   "end": "2307",
+   "mid": "2308"
+  },
+  "reston": {
+   "name": "Reston",
+   "end": "e.reston",
+   "mid": "m.reston"
+  },
+  "retford": {
+   "name": "Retford",
+   "end": "2421",
+   "mid": "2421"
+  },
+  "roby": {
+   "name": "Roby",
+   "end": "2309",
+   "mid": "2310"
+  },
+  "rochdale": {
+   "name": "Rochdale",
+   "end": "2311",
+   "mid": "2312"
+  },
+  "rotherham-central": {
+   "name": "Rotherham Central",
+   "end": "2313",
+   "mid": "2314"
+  },
+  "salford-crescent": {
+   "name": "Salford Crescent",
+   "end": "2315",
+   "mid": "2316"
+  },
+  "saltburn": {
+   "name": "Saltburn",
+   "end": "2317",
+   "mid": "2318"
+  },
+  "scarborough": {
+   "name": "Scarborough",
+   "end": "2319",
+   "mid": "2320"
+  },
+  "scunthorpe": {
+   "name": "Scunthorpe",
+   "end": "2321",
+   "mid": "2322"
+  },
+  "seaham": {
+   "name": "Seaham",
+   "end": "e.seaham",
+   "mid": "m.seaham"
+  },
+  "seamer": {
+   "name": "Seamer",
+   "end": "2323",
+   "mid": "2324"
+  },
+  "seaton-carew": {
+   "name": "Seaton Carew",
+   "end": "e.seaton-carew",
+   "mid": "m.seaton-carew"
+  },
+  "selby": {
+   "name": "Selby",
+   "end": "2325",
+   "mid": "2326"
+  },
+  "sheffield": {
+   "name": "Sheffield",
+   "end": "2327",
+   "mid": "2328"
+  },
+  "sherburn-in-elmet": {
+   "name": "Sherburn-in-Elmet",
+   "end": "e.sherburn-in-elmet",
+   "mid": "m.sherburn-in-elmet"
+  },
+  "skipton": {
+   "name": "Skipton",
+   "end": "2329",
+   "mid": "2330"
+  },
+  "slaithwaite": {
+   "name": "Slaithwaite",
+   "end": "2331",
+   "mid": "2332"
+  },
+  "smithy-bridge": {
+   "name": "Smithy Bridge",
+   "end": "2333",
+   "mid": "2334"
+  },
+  "south-bank": {
+   "name": "South Bank",
+   "end": "2335",
+   "mid": "2336"
+  },
+  "south-milford": {
+   "name": "South Milford",
+   "end": "2337",
+   "mid": "2338"
+  },
+  "sowerby-bridge": {
+   "name": "Sowerby Bridge",
+   "end": "2339",
+   "mid": "2340"
+  },
+  "st-helens-central": {
+   "name": "St Helens Central",
+   "end": "2349",
+   "mid": "2350"
+  },
+  "st-helens-junction": {
+   "name": "St Helens Junction",
+   "end": "2347",
+   "mid": "2348"
+  },
+  "stallingborough": {
+   "name": "Stallingborough",
+   "end": "2351",
+   "mid": "2352"
+  },
+  "stalybridge": {
+   "name": "Stalybridge",
+   "end": "2341",
+   "mid": "2342"
+  },
+  "staveley": {
+   "name": "Staveley",
+   "end": "2343",
+   "mid": "2344"
+  },
+  "stockport": {
+   "name": "Stockport",
+   "end": "2345",
+   "mid": "2346"
+  },
+  "stockton": {
+   "name": "Stockton",
+   "end": "2436",
+   "mid": "2437"
+  },
+  "styal": {
+   "name": "Styal",
+   "end": "2353",
+   "mid": "2354"
+  },
+  "sunderland": {
+   "name": "Sunderland",
+   "end": "2442",
+   "mid": "2443"
+  },
+  "swinton": {
+   "name": "Swinton",
+   "end": "2355",
+   "mid": "2356"
+  },
+  "thetford": {
+   "name": "Thetford",
+   "end": "2357",
+   "mid": "2358"
+  },
+  "thirsk": {
+   "name": "Thirsk",
+   "end": "2359",
+   "mid": "2360"
+  },
+  "thornaby": {
+   "name": "Thornaby",
+   "end": "2361",
+   "mid": "2362"
+  },
+  "thorne-south": {
+   "name": "Thorne South",
+   "end": "2363",
+   "mid": "2364"
+  },
+  "todmorden": {
+   "name": "Todmorden",
+   "end": "2365",
+   "mid": "2366"
+  },
+  "ulleskelf": {
+   "name": "Ulleskelf",
+   "end": "2367",
+   "mid": "2368"
+  },
+  "urmston": {
+   "name": "Urmston",
+   "end": "e.urmston",
+   "mid": "m.urmston"
+  },
+  "wakefield-kirkgate": {
+   "name": "Wakefield Kirkgate",
+   "end": "2447",
+   "mid": "2448"
+  },
+  "wakefield-westgate": {
+   "name": "Wakefield Westgate",
+   "end": "2409",
+   "mid": "2409"
+  },
+  "wallyford": {
+   "name": "Wallyford",
+   "end": "e.wallyford",
+   "mid": "m.wallyford"
+  },
+  "walsden": {
+   "name": "Walsden",
+   "end": "2369",
+   "mid": "2370"
+  },
+  "warrington-central": {
+   "name": "Warrington Central",
+   "end": "2371",
+   "mid": "2372"
+  },
+  "warrington-west": {
+   "name": "Warrington West",
+   "end": "e.warrington-west",
+   "mid": "m.warrington-west"
+  },
+  "wavertree-technology-park": {
+   "name": "Wavertree Technology Park",
+   "end": "2373",
+   "mid": "2374"
+  },
+  "whiston": {
+   "name": "Whiston",
+   "end": "2375",
+   "mid": "2376"
+  },
+  "widdrington": {
+   "name": "Widdrington",
+   "end": "e.widdrington",
+   "mid": "m.widdrington"
+  },
+  "widnes": {
+   "name": "Widnes",
+   "end": "2377",
+   "mid": "2378"
+  },
+  "wigan-north-western": {
+   "name": "Wigan North Western",
+   "end": "2379",
+   "mid": "2380"
+  },
+  "wilmslow": {
+   "name": "Wilmslow",
+   "end": "2381",
+   "mid": "2382"
+  },
+  "windermere": {
+   "name": "Windermere",
+   "end": "2383",
+   "mid": "2384"
+  },
+  "wressle": {
+   "name": "Wressle",
+   "end": "2385",
+   "mid": "2386"
+  },
+  "yarm": {
+   "name": "Yarm",
+   "end": "2387",
+   "mid": "2388"
+  },
+  "york": {
+   "name": "York",
+   "end": "2389",
+   "mid": "2390"
+  }
+ },
+ "AvailableStationNames": {
+  "high": [
+   "acklington",
+   "adlington",
+   "alfreton",
+   "alnmouth",
+   "althorpe",
+   "ashton-under-lyne",
+   "bamford",
+   "barnetby",
+   "barnsley",
+   "barrow-in-furness",
+   "barton-on-humber",
+   "batley",
+   "belper",
+   "berwick-upon-tweed",
+   "beverley",
+   "billingham",
+   "birchwood",
+   "blackburn",
+   "blackpool",
+   "blackrod",
+   "bolton",
+   "bradford",
+   "bradford-interchange",
+   "bridlington",
+   "brighouse",
+   "broad-green",
+   "broomfleet",
+   "brough",
+   "buckshaw-parkway",
+   "burnage",
+   "burneside",
+   "burnley",
+   "carlisle",
+   "carstairs",
+   "castleford",
+   "castleton",
+   "chathill",
+   "chester-le-street",
+   "chesterfield",
+   "chinley",
+   "chorley",
+   "church-fenton",
+   "cleethorpes",
+   "colne",
+   "conisbrough",
+   "cottingham",
+   "cottingley",
+   "cramlington",
+   "crewe",
+   "crossgates",
+   "crowle",
+   "cumbernauld",
+   "darlington",
+   "deansgate",
+   "deighton",
+   "derby",
+   "dewsbury",
+   "doncaster",
+   "dore-and-totley",
+   "drem",
+   "driffield",
+   "dronfield",
+   "dunbar",
+   "durham",
+   "eaglescliffe",
+   "earlestown",
+   "east-didsbury",
+   "east-garforth",
+   "east-linton",
+   "east-midlands-parkway",
+   "eastrington",
+   "eccles",
+   "edale",
+   "edge-hill",
+   "edinburgh",
+   "edinburgh-haymarket",
+   "edinburgh-waverley",
+   "ely",
+   "euxton-balshaw-lane",
+   "falkirk-grahamston",
+   "ferriby",
+   "filey",
+   "garforth",
+   "gatley",
+   "gilberdyke",
+   "glasgow-central",
+   "goole",
+   "grantham",
+   "great-coates",
+   "greenfield",
+   "grimsby-docks",
+   "grimsby-town",
+   "grindleford",
+   "guide-bridge",
+   "habrough",
+   "harrogate",
+   "hartlepool",
+   "hatfield-and-stainforth",
+   "hathersage",
+   "haxby",
+   "haymarket",
+   "hazel-grove",
+   "heald-green",
+   "healing",
+   "hebden-bridge",
+   "hessle",
+   "heworth",
+   "hope",
+   "horden",
+   "horwich-parkway",
+   "howden",
+   "huddersfield",
+   "hull",
+   "hunmanby",
+   "hunts-cross",
+   "huyton",
+   "ilkeston",
+   "ilkley",
+   "irlam",
+   "kendal",
+   "kirk-sandall",
+   "lancaster",
+   "lea-green",
+   "leeds",
+   "leicester",
+   "leyland",
+   "lincoln",
+   "littleborough",
+   "liverpool-john-lennon-airport",
+   "liverpool-lime-street",
+   "liverpool-south-parkway",
+   "liverpool-south-parkway-for-liverpool-john-lennon-airport",
+   "lockerbie",
+   "london-king-s-cross",
+   "london-st-pancras",
+   "longbeck",
+   "longniddry",
+   "lostock",
+   "loughborough",
+   "malton",
+   "manchester-airport",
+   "manchester-oxford-road",
+   "manchester-piccadilly",
+   "manchester-victoria",
+   "manors",
+   "marsden",
+   "marske",
+   "mauldeth-road",
+   "meadowhall",
+   "mexborough",
+   "micklefield",
+   "middlesbrough",
+   "mirfield",
+   "morecambe",
+   "morley",
+   "morpeth",
+   "mossley",
+   "motherwell",
+   "musselburgh",
+   "mytholmroyd",
+   "new-clee",
+   "newcastle",
+   "newton-le-willows",
+   "normanton",
+   "northallerton",
+   "norwich",
+   "nottingham",
+   "ormskirk",
+   "oxenholme",
+   "oxenholme-lake-district",
+   "patricroft",
+   "pegswood",
+   "penrith",
+   "penrith-north-lakes",
+   "peterborough",
+   "preston",
+   "prestonpans",
+   "rainhill",
+   "ravensthorpe",
+   "redcar-british-steel",
+   "redcar-central",
+   "redcar-east",
+   "reston",
+   "retford",
+   "roby",
+   "rochdale",
+   "rotherham-central",
+   "salford-crescent",
+   "saltburn",
+   "scarborough",
+   "scunthorpe",
+   "seaham",
+   "seamer",
+   "seaton-carew",
+   "selby",
+   "sheffield",
+   "sherburn-in-elmet",
+   "skipton",
+   "slaithwaite",
+   "smithy-bridge",
+   "south-bank",
+   "south-milford",
+   "sowerby-bridge",
+   "st-helens-central",
+   "st-helens-junction",
+   "stallingborough",
+   "stalybridge",
+   "staveley",
+   "stockport",
+   "stockton",
+   "styal",
+   "sunderland",
+   "swinton",
+   "thetford",
+   "thirsk",
+   "thornaby",
+   "thorne-south",
+   "todmorden",
+   "ulleskelf",
+   "urmston",
+   "wakefield-kirkgate",
+   "wakefield-westgate",
+   "wallyford",
+   "walsden",
+   "warrington-central",
+   "warrington-west",
+   "wavertree-technology-park",
+   "whiston",
+   "widdrington",
+   "widnes",
+   "wigan-north-western",
+   "wilmslow",
+   "windermere",
+   "wressle",
+   "yarm",
+   "york"
+  ],
+  "low": [
+   "acklington",
+   "adlington",
+   "alfreton",
+   "alnmouth",
+   "althorpe",
+   "ashton-under-lyne",
+   "bamford",
+   "barnetby",
+   "barnsley",
+   "barrow-in-furness",
+   "barton-on-humber",
+   "batley",
+   "belper",
+   "berwick-upon-tweed",
+   "beverley",
+   "billingham",
+   "birchwood",
+   "blackburn",
+   "blackpool",
+   "blackrod",
+   "bolton",
+   "bradford",
+   "bradford-interchange",
+   "bridlington",
+   "brighouse",
+   "broad-green",
+   "broomfleet",
+   "brough",
+   "buckshaw-parkway",
+   "burnage",
+   "burneside",
+   "burnley",
+   "carlisle",
+   "carstairs",
+   "castleford",
+   "castleton",
+   "chathill",
+   "chester-le-street",
+   "chesterfield",
+   "chinley",
+   "chorley",
+   "church-fenton",
+   "cleethorpes",
+   "colne",
+   "conisbrough",
+   "cottingham",
+   "cottingley",
+   "cramlington",
+   "crewe",
+   "crossgates",
+   "crowle",
+   "cumbernauld",
+   "darlington",
+   "deansgate",
+   "deighton",
+   "derby",
+   "dewsbury",
+   "doncaster",
+   "dore-and-totley",
+   "drem",
+   "driffield",
+   "dronfield",
+   "dunbar",
+   "durham",
+   "eaglescliffe",
+   "earlestown",
+   "east-didsbury",
+   "east-garforth",
+   "east-linton",
+   "east-midlands-parkway",
+   "eastrington",
+   "eccles",
+   "edale",
+   "edge-hill",
+   "edinburgh",
+   "edinburgh-haymarket",
+   "edinburgh-waverley",
+   "ely",
+   "euxton-balshaw-lane",
+   "falkirk-grahamston",
+   "ferriby",
+   "filey",
+   "garforth",
+   "gatley",
+   "gilberdyke",
+   "glasgow-central",
+   "goole",
+   "grantham",
+   "great-coates",
+   "greenfield",
+   "grimsby-docks",
+   "grimsby-town",
+   "grindleford",
+   "guide-bridge",
+   "habrough",
+   "harrogate",
+   "hartlepool",
+   "hatfield-and-stainforth",
+   "hathersage",
+   "haxby",
+   "haymarket",
+   "hazel-grove",
+   "heald-green",
+   "healing",
+   "hebden-bridge",
+   "hessle",
+   "heworth",
+   "hope",
+   "horden",
+   "horwich-parkway",
+   "howden",
+   "huddersfield",
+   "hull",
+   "hunmanby",
+   "hunts-cross",
+   "huyton",
+   "ilkeston",
+   "ilkley",
+   "irlam",
+   "kendal",
+   "kirk-sandall",
+   "lancaster",
+   "lea-green",
+   "leeds",
+   "leicester",
+   "leyland",
+   "lincoln",
+   "littleborough",
+   "liverpool-john-lennon-airport",
+   "liverpool-lime-street",
+   "liverpool-south-parkway",
+   "liverpool-south-parkway-for-liverpool-john-lennon-airport",
+   "lockerbie",
+   "london-king-s-cross",
+   "london-st-pancras",
+   "longbeck",
+   "longniddry",
+   "lostock",
+   "loughborough",
+   "malton",
+   "manchester-airport",
+   "manchester-oxford-road",
+   "manchester-piccadilly",
+   "manchester-victoria",
+   "manors",
+   "marsden",
+   "marske",
+   "mauldeth-road",
+   "meadowhall",
+   "mexborough",
+   "micklefield",
+   "middlesbrough",
+   "mirfield",
+   "morecambe",
+   "morley",
+   "morpeth",
+   "mossley",
+   "motherwell",
+   "musselburgh",
+   "mytholmroyd",
+   "new-clee",
+   "newcastle",
+   "newton-le-willows",
+   "normanton",
+   "northallerton",
+   "norwich",
+   "nottingham",
+   "ormskirk",
+   "oxenholme",
+   "oxenholme-lake-district",
+   "patricroft",
+   "pegswood",
+   "penrith",
+   "penrith-north-lakes",
+   "peterborough",
+   "preston",
+   "prestonpans",
+   "rainhill",
+   "ravensthorpe",
+   "redcar-british-steel",
+   "redcar-central",
+   "redcar-east",
+   "reston",
+   "retford",
+   "roby",
+   "rochdale",
+   "rotherham-central",
+   "salford-crescent",
+   "saltburn",
+   "scarborough",
+   "scunthorpe",
+   "seaham",
+   "seamer",
+   "seaton-carew",
+   "selby",
+   "sheffield",
+   "sherburn-in-elmet",
+   "skipton",
+   "slaithwaite",
+   "smithy-bridge",
+   "south-bank",
+   "south-milford",
+   "sowerby-bridge",
+   "st-helens-central",
+   "st-helens-junction",
+   "stallingborough",
+   "stalybridge",
+   "staveley",
+   "stockport",
+   "stockton",
+   "styal",
+   "sunderland",
+   "swinton",
+   "thetford",
+   "thirsk",
+   "thornaby",
+   "thorne-south",
+   "todmorden",
+   "ulleskelf",
+   "urmston",
+   "wakefield-kirkgate",
+   "wakefield-westgate",
+   "wallyford",
+   "walsden",
+   "warrington-central",
+   "warrington-west",
+   "wavertree-technology-park",
+   "whiston",
+   "widdrington",
+   "widnes",
+   "wigan-north-western",
+   "wilmslow",
+   "windermere",
+   "wressle",
+   "yarm",
+   "york"
+  ]
+ }
+}

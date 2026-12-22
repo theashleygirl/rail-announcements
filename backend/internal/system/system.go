@@ -13,11 +13,18 @@ import (
 	"rail-announcements-backend/internal/systems/ameyphil"
 	"rail-announcements-backend/internal/systems/awcpendolino"
 	"rail-announcements-backend/internal/systems/banedanmark"
+	"rail-announcements-backend/internal/systems/beenetworkbus"
+	"rail-announcements-backend/internal/systems/blackpooltrams"
+	"rail-announcements-backend/internal/systems/c2c"
+	"rail-announcements-backend/internal/systems/edinburghtrams"
 	"rail-announcements-backend/internal/systems/fgwtrainfx"
 	"rail-announcements-backend/internal/systems/lnerazuma"
+	"rail-announcements-backend/internal/systems/manchestermetrolink"
 	"rail-announcements-backend/internal/systems/merseyrailclass777"
 	"rail-announcements-backend/internal/systems/northerntrainfx"
+	"rail-announcements-backend/internal/systems/nottinghamtrams"
 	"rail-announcements-backend/internal/systems/scotrailstn"
+	"rail-announcements-backend/internal/systems/snclass313"
 	"rail-announcements-backend/internal/systems/snclass377"
 	"rail-announcements-backend/internal/systems/tfldlr"
 	"rail-announcements-backend/internal/systems/tflelizline"
@@ -27,6 +34,8 @@ import (
 	"rail-announcements-backend/internal/systems/tfwtelevic"
 	"rail-announcements-backend/internal/systems/tfwtrainfx"
 	"rail-announcements-backend/internal/systems/tlclass700"
+	"rail-announcements-backend/internal/systems/tpe"
+	"rail-announcements-backend/internal/systems/tyneandwearmetro"
 	"rail-announcements-backend/internal/systems/wmtclass172"
 	"rail-announcements-backend/internal/systems/wmtclass323"
 )
@@ -50,11 +59,18 @@ var All = []System{
 	load(ameyphil.New),
 	load(awcpendolino.New),
 	load(banedanmark.New),
+	load(beenetworkbus.New),
+	load(blackpooltrams.New),
+	load(c2c.New),
+	load(edinburghtrams.New),
 	load(fgwtrainfx.New),
 	load(lnerazuma.New),
+	load(manchestermetrolink.New),
 	load(merseyrailclass777.New),
 	load(northerntrainfx.New),
+	load(nottinghamtrams.New),
 	load(scotrailstn.New),
+	load(snclass313.New),
 	load(snclass377.New),
 	load(tfldlr.New),
 	load(tflelizline.New),
@@ -64,6 +80,8 @@ var All = []System{
 	load(tfwtelevic.New),
 	load(tfwtrainfx.New),
 	load(tlclass700.New),
+	load(tpe.New),
+	load(tyneandwearmetro.New),
 	load(wmtclass172.New),
 	load(wmtclass323.New),
 }

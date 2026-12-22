@@ -93,6 +93,10 @@ Option types: `select`, `multiselect`, `boolean`, `number`, `time`, `custom` (cu
 component). All support `onlyShowWhen(activeState)` for conditional visibility. Options are rendered to UI by
 `src/helpers/createOptionField.tsx`.
 
+**Voices:** a system with more than one voice lists them in `voices`, which adds a toggle beside its name (`VoiceToggle`). The toggle sets the
+`voice` option of every tab, so panes don't show that option. Give a tab, preset, button or select choice a `voice` when only that one recorded
+it, and the page greys it out for the others. The page itself stays the same whichever voice is chosen.
+
 ### Audio Pipeline
 
 **Flow:** user options → `AudioItem[]` → `playAudioFiles()` → `concatSoundClips()` → Crunker → Web Audio API

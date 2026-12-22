@@ -1,0 +1,9 @@
+{
+ "DESCRIPTION": "Generate Greater Manchester Bee Network bus announcements using real audio recordings.",
+ "AUDIO_CDN": "https://cdn.railannouncements.co.uk",
+ "livePlayback": null,
+ "NAME": "Bee Network buses",
+ "ID": "BEE_NETWORK_BUS_V1",
+ "FILE_PREFIX": "Bee Network",
+ "SYSTEM_TYPE": "train"
+}

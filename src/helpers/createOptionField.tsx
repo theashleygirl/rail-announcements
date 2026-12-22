@@ -1,5 +1,6 @@
 import React from 'react'
 import Select from 'react-select'
+import { inVoice } from './voices'
 
 import type { AnnouncementState, OptionsExplanation } from '@announcement-data/AnnouncementSystem'
 
@@ -13,6 +14,7 @@ interface OptionFieldOptions<State extends AnnouncementState> {
 export interface Option<Value extends string = string> {
   readonly label: string
   readonly value: Value
+  readonly isDisabled?: boolean
 }
 
 export default function createOptionField<State extends AnnouncementState = AnnouncementState>(
@@ -63,7 +65,11 @@ export default function createOptionField<State extends AnnouncementState = Anno
       )
 
     case 'select':
-      const opts = optionData.options.map(option => ({ value: option.value, label: option.title }))
+      const opts = optionData.options.map(option => ({
+        value: option.value,
+        label: option.title,
+        isDisabled: !inVoice(option, options.activeState?.voice),
+      }))
 
       return (
         <label key={options.key} className="option-select" htmlFor="system-select">

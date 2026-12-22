@@ -81,7 +81,8 @@ interface ISelectOptions<Value, State extends AnnouncementState> extends IOption
   name: string
   type: 'select'
   default: Extract<Value, string>
-  options: { title: string; value: Extract<Value, string> }[]
+  /** A choice's `voice` is the only one of the system's `voices` which recorded it. The choice is greyed out in the others. */
+  options: { title: string; value: Extract<Value, string>; voice?: string }[]
 }
 
 interface IBooleanOptions<Value, State extends AnnouncementState> extends IOptionsCommon<State> {
@@ -167,6 +168,8 @@ type PaneInjectedProps =
  */
 export interface AnyCustomAnnouncementTab {
   name: string
+  /** The only one of the system's `voices` which recorded it. The tab is greyed out in the others. */
+  voice?: string
   component: React.ComponentType<any>
   props: object
   defaultState?: AnnouncementState
@@ -212,6 +215,11 @@ export type AnnouncementSystemClass<System extends AnnouncementSystem = Announce
 
 export type CustomAnnouncementButton = {
   label: string
+  /**
+   * The one of the system's `voices` which says it. Buttons with the same label are one button on the page, which is greyed out when the chosen
+   * voice didn't record it.
+   */
+  voice?: string
 } & (
   | {
       play: () => Promise<void>
@@ -262,6 +270,14 @@ export default abstract class AnnouncementSystem {
    * Short description of the announcement system, used for SEO meta tags.
    */
   readonly DESCRIPTION: string | undefined = undefined
+
+  /**
+   * The voices a listener can switch between, for a system with more than one. The first is the default.
+   *
+   * They get a toggle beside the system's name, which sets the `voice` option of every tab, so that option isn't shown in the tabs. Give a
+   * tab, preset, button or select choice a `voice` when only that one recorded it. The page greys it out in the others.
+   */
+  readonly voices?: { title: string; value: string }[]
 
   private static readonly SAMPLE_RATE = 44100
 

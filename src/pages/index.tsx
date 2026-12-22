@@ -54,6 +54,20 @@ const Systems = [
       { title: 'WMR & LNR Class 172', url: '/rolling-stock/wmt-class-172' },
       { title: 'WMR Class 323', url: '/rolling-stock/wmt-class-323' },
       { title: 'Merseyrail Class 777', url: '/rolling-stock/merseyrail-class-777', new: true },
+      { title: 'TransPennine Express', url: '/rolling-stock/transpennine-express', new: true },
+      { title: 'Southern Class 313', url: '/rolling-stock/southern-class-313', new: true },
+      { title: 'c2c Class 357/387/720', url: '/rolling-stock/c2c', new: true },
+    ],
+  },
+  {
+    groupTitle: 'Trams, metros and buses',
+    systems: [
+      { title: 'Edinburgh Trams', url: '/rolling-stock/edinburgh-trams', new: true },
+      { title: 'Blackpool Trams', url: '/rolling-stock/blackpool-trams', new: true },
+      { title: 'Bee Network buses', url: '/rolling-stock/bee-network', new: true },
+      { title: 'Manchester Metrolink', url: '/rolling-stock/manchester-metrolink', new: true },
+      { title: 'Tyne and Wear Metro', url: '/rolling-stock/tyne-and-wear-metro', new: true },
+      { title: 'Nottingham Trams', url: '/rolling-stock/nottingham-trams', new: true },
     ],
   },
   {

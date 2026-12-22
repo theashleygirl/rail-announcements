@@ -1,10 +1,13 @@
 import React from 'react'
 import { Tabs as OGTabs, TabList, Tab, TabPanels, TabPanel } from '@reach/tabs'
 import Breakpoints from '@data/breakpoints'
+import { NOT_RECORDED } from '@helpers/voices'
 
 interface TabProps {
   tabNames: string[]
   tabItems: React.ReactElement[]
+  /** The names of the tabs to grey out. */
+  disabledTabNames?: string[]
   customKeyPrefix?: string
   selectedTabIndex: number
   onTabChange?: (index: number) => void
@@ -16,7 +19,7 @@ const TabContentWrapper = React.memo(function TabContentWrapper({ children }: { 
   return <>{children}</>
 })
 
-const Tabs = React.memo(({ tabNames, tabItems, customKeyPrefix = '', selectedTabIndex, onTabChange }: TabProps) => {
+const Tabs = React.memo(({ tabNames, tabItems, disabledTabNames, customKeyPrefix = '', selectedTabIndex, onTabChange }: TabProps) => {
   if (tabNames.length !== tabItems.length) {
     throw new Error('Different amount of tabNames and tabItems provided.')
   }
@@ -57,6 +60,8 @@ const Tabs = React.memo(({ tabNames, tabItems, customKeyPrefix = '', selectedTab
           <Tab
             key={`${i}__${name}`}
             className="native-button"
+            disabled={disabledTabNames?.includes(name)}
+            title={disabledTabNames?.includes(name) ? NOT_RECORDED : undefined}
             css={{
               font: 'inherit',
               border: 'none',
@@ -91,6 +96,15 @@ const Tabs = React.memo(({ tabNames, tabItems, customKeyPrefix = '', selectedTab
               },
               '&:hover::after': {
                 border: `2px solid #000`,
+              },
+
+              '&:disabled': {
+                opacity: 0.4,
+                cursor: 'not-allowed',
+
+                '&::after': {
+                  border: 'none',
+                },
               },
             }}
           >

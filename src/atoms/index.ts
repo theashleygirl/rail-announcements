@@ -8,6 +8,9 @@ const ssrSafeLocalStorage = createJSONStorage<Record<string, string>>(() =>
 
 export const selectedTabIdsState = atomWithStorage<Record<string, string>>('selectedTabIds', {}, ssrSafeLocalStorage)
 
+/** The voice chosen at the top of each system's page: system ID to voice. Read it through `useVoice`. */
+export const selectedVoicesState = atomWithStorage<Record<string, string>>('selectedVoices', {}, ssrSafeLocalStorage)
+
 export const isPlayingAnnouncementState = atom<boolean>(false)
 
 const ssrSafeBooleanStorage = createJSONStorage<boolean>(() =>
