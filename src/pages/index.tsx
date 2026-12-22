@@ -57,6 +57,10 @@ const Systems = [
     ],
   },
   {
+    groupTitle: 'Trams, metros and buses',
+    systems: [{ title: 'Edinburgh Trams', url: '/rolling-stock/edinburgh-trams', new: true }],
+  },
+  {
     groupTitle: 'Stations',
     systems: [
       { title: 'Amey — Phil Sayer', url: '/stations/amey-phil-sayer' },

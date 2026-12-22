@@ -24,6 +24,7 @@ const idToPath: Record<string, string> = {
   TFL_NORTHERN_LINE_V1: '/rolling-stock/tfl/northern-line',
   TFL_PICCADILLY_LINE_V1: '/rolling-stock/tfl/piccadilly-line',
   TFL_DLR_V1: '/rolling-stock/tfl/dlr',
+  EDINBURGH_TRAMS_V1: '/rolling-stock/edinburgh-trams',
 
   // Stations
   AMEY_CELIA_V1: '/stations/amey-celia-drummond',
