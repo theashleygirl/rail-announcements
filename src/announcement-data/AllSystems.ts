@@ -22,6 +22,7 @@ import TfLPiccadillyLine from './systems/rolling-stock/TfLPiccadillyLine'
 import TfLDLR from './systems/rolling-stock/TfLDLR'
 import LnerAzuma from './systems/rolling-stock/LNERAzuma'
 import EdinburghTrams from './systems/rolling-stock/EdinburghTrams'
+import BlackpoolTrams from './systems/rolling-stock/BlackpoolTrams'
 
 import type TrainAnnouncementSystem from './TrainAnnouncementSystem'
 import type StationAnnouncementSystem from './StationAnnouncementSystem'
@@ -50,6 +51,7 @@ export const AllOtherAnnouncementSystems: AnnouncementSystemClass[] = [
   TfLPiccadillyLine,
   TfLDLR,
   EdinburghTrams,
+  BlackpoolTrams,
 ]
 
 export const AllAnnouncementSystems: AnnouncementSystemClass[] = [

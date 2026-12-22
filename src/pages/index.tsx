@@ -58,7 +58,10 @@ const Systems = [
   },
   {
     groupTitle: 'Trams, metros and buses',
-    systems: [{ title: 'Edinburgh Trams', url: '/rolling-stock/edinburgh-trams', new: true }],
+    systems: [
+      { title: 'Edinburgh Trams', url: '/rolling-stock/edinburgh-trams', new: true },
+      { title: 'Blackpool Trams', url: '/rolling-stock/blackpool-trams', new: true },
+    ],
   },
   {
     groupTitle: 'Stations',
