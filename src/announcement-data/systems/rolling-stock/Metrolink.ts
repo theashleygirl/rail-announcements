@@ -7,7 +7,7 @@ import AnnouncementSystem, {
   CustomAnnouncementTab,
   CustomButtonTab,
 } from '../../AnnouncementSystem'
-import { ClipTable, clipLibraryTab, clipOptions, labelledButtons, sentence } from '../../clipLibrary'
+import { ClipTable, clipOptions, labelledButtons, sentence } from '../../clipLibrary'
 import ClipsJson from './clips/Metrolink.json'
 
 const Clips: ClipTable = ClipsJson
@@ -277,6 +277,5 @@ export default class Metrolink extends AnnouncementSystem {
       component: CustomButtonPane,
       props: { buttonSections: Object.fromEntries(T68_ROUTES.map(([title, prefix]) => [title, t68Buttons(prefix)])) },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips),
   }
 }

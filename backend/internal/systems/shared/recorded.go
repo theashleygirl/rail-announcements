@@ -11,10 +11,6 @@ import (
 // before each sentence after the first, in milliseconds.
 const SentenceGap = 500
 
-// libraryTab is the tab clipLibraryTab adds to a system: every recording it
-// holds, played one at a time.
-const libraryTab = "library"
-
 // Sentence is a clip after a pause, for one which starts a new sentence.
 func Sentence(id string) plan.Clip { return plan.Clip{ID: id, Delay: SentenceGap} }
 
@@ -41,8 +37,8 @@ func Tab[Options any](build func(Options) ([]plan.Clip, error)) TabFunc {
 	}
 }
 
-// Recorded is a system made of option tabs, button tabs and the website's "All
-// recordings" tab. A port embeds it and supplies only its option tabs.
+// Recorded is a system made of option tabs and button tabs. A port embeds it
+// and supplies only its option tabs.
 type Recorded struct {
 	id, name, filePrefix string
 	buttons              Buttons
@@ -64,11 +60,6 @@ func NewRecorded(instance, buttons []byte, tabs map[string]TabFunc) (Recorded, e
 	if err != nil {
 		return Recorded{}, err
 	}
-	tabs[libraryTab] = Tab(func(o struct {
-		Clip string `json:"clip"`
-	}) ([]plan.Clip, error) {
-		return plan.IDs(o.Clip), nil
-	})
 	return Recorded{id: data.ID, name: data.Name, filePrefix: data.FilePrefix, buttons: parsed, tabs: tabs}, nil
 }
 

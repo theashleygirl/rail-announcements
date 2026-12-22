@@ -4,7 +4,7 @@ import CustomButtonPane from '@components/PanelPanes/CustomButtonPane'
 import crsToStationItemMapper from '@helpers/crsToStationItemMapper'
 import { AnyCustomAnnouncementTab, AudioItem, CustomAnnouncementTab, CustomButtonTab } from '../../AnnouncementSystem'
 import TrainAnnouncementSystem from '../../TrainAnnouncementSystem'
-import { clipLibraryTab, clipOptions, labelledButtons, optionalSentence, sentence } from '../../clipLibrary'
+import { clipOptions, labelledButtons, optionalSentence, sentence } from '../../clipLibrary'
 import Clips from './clips/SouthernClass313.json'
 
 interface IStartOfJourneyOptions {
@@ -308,6 +308,5 @@ export default class SouthernClass313 extends TrainAnnouncementSystem {
         },
       },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips),
   }
 }

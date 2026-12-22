@@ -1,7 +1,7 @@
 import CustomAnnouncementPane from '@components/PanelPanes/CustomAnnouncementPane'
 import CustomButtonPane from '@components/PanelPanes/CustomButtonPane'
 import AnnouncementSystem, { AnyCustomAnnouncementTab, AudioItem, CustomAnnouncementTab, CustomButtonTab } from '../../AnnouncementSystem'
-import { clipLibraryTab, clipOptions, labelledButtons, sentence } from '../../clipLibrary'
+import { clipOptions, labelledButtons, sentence } from '../../clipLibrary'
 import Clips from './clips/BlackpoolTrams.json'
 
 type Voice = 'andy' | 'bryan'
@@ -237,6 +237,5 @@ export default class BlackpoolTrams extends AnnouncementSystem {
         },
       },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips),
   }
 }

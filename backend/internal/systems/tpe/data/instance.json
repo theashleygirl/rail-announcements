@@ -1188,6 +1188,53 @@
    "mid": "2390"
   }
  },
+ "Portions": {
+  "front-2": {
+   "name": "Front two coaches",
+   "travel": "3105"
+  },
+  "front-3": {
+   "name": "Front three coaches",
+   "travel": "3047",
+   "move": "3040",
+   "calls": "3009"
+  },
+  "front-4": {
+   "name": "Front four coaches",
+   "travel": "3103"
+  },
+  "front-5": {
+   "name": "Front five coaches",
+   "travel": "3049",
+   "move": "3041",
+   "calls": "3011"
+  },
+  "front-6": {
+   "name": "Front six coaches",
+   "travel": "3102",
+   "move": "3101"
+  },
+  "rear-2": {
+   "name": "Rear two coaches",
+   "travel": "3106"
+  },
+  "rear-3": {
+   "name": "Rear three coaches",
+   "travel": "3048",
+   "move": "3042",
+   "calls": "3010"
+  },
+  "rear-4": {
+   "name": "Rear four coaches",
+   "travel": "3104"
+  },
+  "rear-5": {
+   "name": "Rear five coaches",
+   "travel": "3050",
+   "move": "3043",
+   "calls": "3012"
+  }
+ },
  "AvailableStationNames": {
   "high": [
    "acklington",

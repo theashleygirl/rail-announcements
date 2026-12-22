@@ -4,12 +4,12 @@ import CustomButtonPane from '@components/PanelPanes/CustomButtonPane'
 import crsToStationItemMapper from '@helpers/crsToStationItemMapper'
 import { AnyCustomAnnouncementTab, AudioItem, CustomAnnouncementTab, CustomButtonTab } from '../../AnnouncementSystem'
 import TrainAnnouncementSystem from '../../TrainAnnouncementSystem'
-import { ClipTable, clipLibraryTab, clipOptions, labelledButtons, sentence } from '../../clipLibrary'
+import { ClipTable, clipOptions, labelledButtons, sentence } from '../../clipLibrary'
 import ClipsJson from './clips/C2C.json'
 
 const Clips: ClipTable = ClipsJson
 
-type Disruption = 'delayed' | 'running late' | 'terminate' | 'not stop' | 'fewer carriages'
+type Disruption = 'delayed' | 'running late' | 'over an hour late' | 'terminate' | 'not stop' | 'stop additionally' | 'fewer carriages'
 
 interface IStartOfJourneyOptions {
   terminatesAtCode: string
@@ -69,8 +69,10 @@ const CHANGE_FOR_OPTIONS = [
 const DISRUPTION_OPTIONS: { title: string; value: Disruption }[] = [
   { title: 'This train is being delayed', value: 'delayed' },
   { title: 'This train is running … minutes late', value: 'running late' },
+  { title: 'This train is running over one hour late', value: 'over an hour late' },
   { title: 'This train will terminate at …', value: 'terminate' },
   { title: 'This train will not stop at …', value: 'not stop' },
+  { title: 'This train will stop additionally at …', value: 'stop additionally' },
   { title: 'This train has fewer carriages today', value: 'fewer carriages' },
 ]
 
@@ -177,10 +179,14 @@ export default class C2C extends TrainAnnouncementSystem {
       delayed: ['ann.A01', 'ann.A02'],
       // "This train is running … minutes late"
       'running late': ['ann.600', `minutes.${minutesLate}`, 'ann.601'],
+      // "This train is running over one hour late"
+      'over an hour late': ['ann.600', 'ann.603'],
       // "This train will terminate at …"
       terminate: ['ann.A01', 'ann.A03', `stations.${stationCode}`],
       // "This train will not stop at …"
       'not stop': ['ann.A01', 'ann.A04', `stations.${stationCode}`],
+      // "This train will stop additionally at …"
+      'stop additionally': ['ann.A01', 'ann.A07', `stations.${stationCode}`],
       // "This train has fewer carriages today"
       'fewer carriages': ['ann.A01', 'ann.A06'],
     }[disruption]
@@ -304,6 +310,10 @@ export default class C2C extends TrainAnnouncementSystem {
           { name: '10 minutes late, high winds', state: { disruption: 'running late', reason: 'ann.F19' } },
           { name: 'Terminating at Barking, signalling fault', state: { disruption: 'terminate', stationCode: 'BKG' } },
           { name: 'Not stopping at Limehouse, vandalism', state: { disruption: 'not stop', stationCode: 'LHS', reason: 'ann.B55' } },
+          {
+            name: 'Extra stop at Barking, earlier cancellation',
+            state: { disruption: 'stop additionally', stationCode: 'BKG', reason: 'ann.F78' },
+          },
           { name: 'Fewer carriages, vandalism of a train', state: { disruption: 'fewer carriages', reason: 'ann.B53' } },
         ],
         options: {
@@ -320,7 +330,7 @@ export default class C2C extends TrainAnnouncementSystem {
             type: 'select',
             default: 'BKG',
             options: STATION_OPTIONS,
-            onlyShowWhen: state => state.disruption === 'terminate' || state.disruption === 'not stop',
+            onlyShowWhen: ({ disruption }) => ['terminate', 'not stop', 'stop additionally'].includes(disruption),
           },
           reason: { name: 'Reason', type: 'select', default: 'ann.B49', options: REASON_OPTIONS },
         },
@@ -348,11 +358,13 @@ export default class C2C extends TrainAnnouncementSystem {
           }),
           'Safety & security': labelledButtons({
             'See it, say it, sorted': 'ann.430',
+            'See it, say it, sorted (alternate)': 'ann.434',
             'See it, say it, sorted (critical threat level)': 'ann.433',
             'Report anything suspicious': 'ann.427',
             'CCTV in use': 'ann.432',
             'Security guards on this train': 'ann.417',
             'Take all your belongings': 'ann.419',
+            'Keep your belongings with you on the station': 'ann.431',
             'Do not leave luggage unattended': 'ann.426',
             'Mind the gap at the next station': 'ann.400',
           }),
@@ -362,6 +374,9 @@ export default class C2C extends TrainAnnouncementSystem {
             'Move down the coach': 'ann.418',
             'Feet off the seats': 'ann.404',
             'Quiet coach': 'ann.420',
+            'Seats at the front': ['ann.A11', 'ann.A12'],
+            'Seats in the middle': ['ann.A11', 'ann.A14'],
+            'Seats at the back': ['ann.A11', 'ann.A13'],
             'Folding bicycles only at peak times': 'ann.C01',
             'Toilet out of order': 'ann.402',
             'Train attaching, slight movement': 'ann.C18',
@@ -400,6 +415,7 @@ export default class C2C extends TrainAnnouncementSystem {
             'Sorry for the delay': 'ann.102',
             'Sorry for delaying your journey': 'ann.602',
             'Thank you for travelling with c2c': 'ann.508',
+            'Welcome to London 2012': 'ann.428',
           }),
           Sounds: labelledButtons({
             Blip: 'ann.995',
@@ -413,6 +429,5 @@ export default class C2C extends TrainAnnouncementSystem {
         },
       },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips),
   }
 }

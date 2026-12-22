@@ -7,12 +7,13 @@ import AnnouncementSystem, {
   CustomAnnouncementTab,
   CustomButtonTab,
 } from '../../AnnouncementSystem'
-import { ClipTable, clipLibraryTab, clipOptions, labelledButtons, SENTENCE_GAP } from '../../clipLibrary'
+import { ClipTable, clipOptions, labelledButtons, SENTENCE_GAP } from '../../clipLibrary'
 import ClipsJson from './clips/TyneAndWearMetro.json'
 
 const Clips: ClipTable = ClipsJson
 
 type Voice = 'female' | 'male'
+type LastTrain = 'due' | 'at' | 'departed' | 'no more'
 type Disruption = 'stopped' | 'suspended' | 'delays to' | 'delays from'
 
 interface INextTrainOptions {
@@ -27,6 +28,21 @@ interface ITrainDueOptions {
   voice: Voice
   destination: string
   minutes: string
+}
+
+interface ILastTrainOptions {
+  voice: Voice
+  announcement: LastTrain
+  destination: string
+  minutes: string
+  platform: string
+}
+
+interface INotStoppingOptions {
+  voice: Voice
+  announcement: string
+  platform: string
+  station: string
 }
 
 interface IDepartingStationOptions {
@@ -84,6 +100,23 @@ const VOICES: { title: string; value: Voice }[] = [
 const NEXT_TRAIN_OPTIONS = [
   { title: 'The next train to arrive on … is for …', value: 'MTS01' },
   { title: 'The train standing at … is for …', value: 'MTS03' },
+]
+
+const LAST_TRAIN_OPTIONS: { title: string; value: LastTrain }[] = [
+  { title: 'The last train to … is due in … minutes', value: 'due' },
+  { title: 'The last train for … is at …', value: 'at' },
+  { title: 'The last train for … has already departed', value: 'departed' },
+  { title: 'There are no more trains this evening on …', value: 'no more' },
+]
+
+/** The only one of these which names a station. The rest name a platform. */
+const NOT_STOPPING_AT = 'MTS09'
+const NOT_STOPPING_OPTIONS = [
+  { title: 'The next train at … will not stop at this station', value: 'MTS10' },
+  { title: 'The next train at … is not in passenger service', value: 'MTS11' },
+  { title: 'The next train at … terminates here', value: 'MTS13' },
+  { title: 'The train at … terminates here', value: 'MTS14' },
+  { title: 'This train will not stop at …', value: NOT_STOPPING_AT },
 ]
 
 /** Later recordings, which only exist in the male voice. */
@@ -159,6 +192,10 @@ const GENERAL_BUTTONS: Record<string, Record<string, string | string[]>> = {
     'Happy Easter': ['MSE01', 'PHHO01_E'],
     'Happy Christmas': ['MSE01', 'PHHO02_E'],
     'Happy New Year': ['MSE01', 'PHHO04_E'],
+    'Attention, please': 'MOP02',
+    'Your attention, please': 'MOP03',
+    Chime: 'Chime1',
+    'Chime (alternate)': 'Chime3',
     'Test message': 'MCY10',
     'Testing the fire alarm': 'MEQ07',
   },
@@ -271,6 +308,29 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
     await this.playInVoice(voice, ['MTS28_1', `${destination}_N`, 'MTS28_2', `${minutes}_N`, 'MTS28_3'], download)
   }
 
+  private async playLastTrain(options: ILastTrainOptions, download: boolean = false): Promise<void> {
+    const { voice, announcement, destination, minutes, platform } = options
+
+    const files = {
+      due: ['MSD02_1', `${destination}_N`, 'MSD02_2', `${minutes}_N`, 'MSD02_3'],
+      at: ['MTS17_1', `${destination}_N`, 'MTS17_2', `${platform}_E`],
+      departed: ['MTS15_1', `${destination}_N`, 'MTS15_2'],
+      'no more': ['MTS27', `${platform}_E`],
+    }[announcement]
+
+    await this.playInVoice(voice, files, download)
+  }
+
+  private async playNotStopping(options: INotStoppingOptions, download: boolean = false): Promise<void> {
+    const { voice, announcement, platform, station } = options
+
+    await this.playInVoice(
+      voice,
+      announcement === NOT_STOPPING_AT ? [NOT_STOPPING_AT, `${station}_E`] : [`${announcement}_1`, `${platform}_N`, `${announcement}_2`],
+      download,
+    )
+  }
+
   private async playDepartingStation(options: IDepartingStationOptions, download: boolean = false): Promise<void> {
     const { voice, station, nextStation } = options
 
@@ -345,6 +405,77 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
         },
       },
     } satisfies CustomAnnouncementTab<ITrainDueOptions>,
+    lastTrain: {
+      name: 'Last train',
+      component: CustomAnnouncementPane,
+      defaultState: { voice: 'female', announcement: 'due', destination: 'PHSN02', minutes: 'PHNM05', platform: 'PHNO01' },
+      props: {
+        playHandler: this.playLastTrain.bind(this),
+        presets: [
+          { name: 'Airport in 5 minutes', state: { announcement: 'due' } },
+          { name: 'South Shields, at platform 1', state: { announcement: 'at', destination: 'PHSN26' } },
+          { name: 'South Hylton, already departed', state: { announcement: 'departed', destination: 'PHSN59' } },
+          { name: 'No more trains on platform 2', state: { announcement: 'no more', platform: 'PHNO02' } },
+        ],
+        options: {
+          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICES },
+          announcement: { name: 'Announcement', type: 'select', default: 'due', options: LAST_TRAIN_OPTIONS },
+          destination: {
+            name: 'Terminates at',
+            type: 'select',
+            default: 'PHSN02',
+            options: STATION_OPTIONS,
+            onlyShowWhen: state => state.announcement !== 'no more',
+          },
+          minutes: {
+            name: 'Minutes until it arrives',
+            type: 'select',
+            default: 'PHNM05',
+            options: MINUTE_OPTIONS,
+            onlyShowWhen: state => state.announcement === 'due',
+          },
+          platform: {
+            name: 'Platform',
+            type: 'select',
+            default: 'PHNO01',
+            options: PLATFORM_OPTIONS,
+            onlyShowWhen: state => state.announcement === 'at' || state.announcement === 'no more',
+          },
+        },
+      },
+    } satisfies CustomAnnouncementTab<ILastTrainOptions>,
+    notStopping: {
+      name: 'Not stopping & terminating',
+      component: CustomAnnouncementPane,
+      defaultState: { voice: 'female', announcement: 'MTS10', platform: 'PHNO01', station: 'PHSN14' },
+      props: {
+        playHandler: this.playNotStopping.bind(this),
+        presets: [
+          { name: 'Platform 1, not stopping', state: { announcement: 'MTS10' } },
+          { name: 'Platform 2, not in service', state: { announcement: 'MTS11', platform: 'PHNO02' } },
+          { name: 'Platform 1, next train terminates here', state: { announcement: 'MTS13' } },
+          { name: 'Not stopping at Monument', state: { announcement: NOT_STOPPING_AT } },
+        ],
+        options: {
+          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICES },
+          announcement: { name: 'Announcement', type: 'select', default: 'MTS10', options: NOT_STOPPING_OPTIONS },
+          platform: {
+            name: 'Platform',
+            type: 'select',
+            default: 'PHNO01',
+            options: PLATFORM_OPTIONS,
+            onlyShowWhen: state => state.announcement !== NOT_STOPPING_AT,
+          },
+          station: {
+            name: 'Station',
+            type: 'select',
+            default: 'PHSN14',
+            options: STATION_OPTIONS,
+            onlyShowWhen: state => state.announcement === NOT_STOPPING_AT,
+          },
+        },
+      },
+    } satisfies CustomAnnouncementTab<INotStoppingOptions>,
     departingStation: {
       name: 'Departing station',
       component: CustomAnnouncementPane,
@@ -463,6 +594,5 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
           .map(id => ({ label: Clips[id].replace('Ticket machine: ', ''), files: [id] })),
       },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips),
   }
 }

@@ -3,12 +3,13 @@ import CustomAnnouncementPane, { ICustomAnnouncementPreset } from '@components/P
 import CustomButtonPane from '@components/PanelPanes/CustomButtonPane'
 import { AnyCustomAnnouncementTab, AudioItem, CustomAnnouncementTab, CustomButtonTab } from '../../AnnouncementSystem'
 import TrainAnnouncementSystem from '../../TrainAnnouncementSystem'
-import { ClipTable, clipLibraryTab, labelledButtons, optionalSentence, sentence } from '../../clipLibrary'
+import { ClipTable, labelledButtons, optionalSentence, sentence } from '../../clipLibrary'
 import ClipsJson from './clips/TransPennineExpress.json'
 
 const Clips: ClipTable = ClipsJson
 
 type Disruption = 'delayed' | 'terminates early'
+type Dividing = 'travel' | 'move' | 'calls'
 
 interface IStartOfJourneyOptions {
   wording: string
@@ -36,6 +37,14 @@ interface IAtStationOptions {
   isTerminus: boolean
   wording: string
   terminatesAt: string
+}
+
+interface IDividingTrainOptions {
+  announcement: Dividing
+  dividesAt: string
+  wording: string
+  station: string
+  portion: string
 }
 
 interface IDisruptionOptions {
@@ -86,6 +95,31 @@ const optionalOptions = (...ids: string[]) => [{ title: 'None', value: '' }, ...
 const DOORS_OPTIONS = optionalOptions('1222', '1223', '1098', '1099')
 const CARE_OPTIONS = optionalOptions('5001', '5002', '5003', '6013')
 
+const DIVIDING_OPTIONS: { title: string; value: Dividing }[] = [
+  { title: 'On arrival at …, the train will divide. Any customers for … should travel in the … coaches', value: 'travel' },
+  { title: 'This is …, where this train will divide. Any customers for … should alight here and move to the … coaches', value: 'move' },
+  { title: 'The … coaches of the train will call at stations to …', value: 'calls' },
+]
+const CUSTOMERS_FOR_OPTIONS = wordingOptions('3038', '3039')
+
+/** The recording each dividing announcement has for a part of the train. Not every part was recorded for each of them. */
+const PORTIONS: Record<string, { name: string } & Partial<Record<Dividing, string>>> = {
+  'front-2': { name: 'Front two coaches', travel: '3105' },
+  'front-3': { name: 'Front three coaches', travel: '3047', move: '3040', calls: '3009' },
+  'front-4': { name: 'Front four coaches', travel: '3103' },
+  'front-5': { name: 'Front five coaches', travel: '3049', move: '3041', calls: '3011' },
+  'front-6': { name: 'Front six coaches', travel: '3102', move: '3101' },
+  'rear-2': { name: 'Rear two coaches', travel: '3106' },
+  'rear-3': { name: 'Rear three coaches', travel: '3048', move: '3042', calls: '3010' },
+  'rear-4': { name: 'Rear four coaches', travel: '3104' },
+  'rear-5': { name: 'Rear five coaches', travel: '3050', move: '3043', calls: '3012' },
+}
+const PORTION_OPTIONS = Object.entries(PORTIONS).map(([value, portion]) => ({
+  title: portion.name,
+  value,
+  unrecorded: ({ announcement }: { announcement: Dividing }) => !portion[announcement],
+}))
+
 const DISRUPTION_OPTIONS: { title: string; value: Disruption }[] = [
   { title: 'We are sorry that your journey has been delayed', value: 'delayed' },
   { title: 'This service will now terminate at …', value: 'terminates early' },
@@ -121,6 +155,7 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
 
   /** Stations are keyed by name, not CRS code, because some recordings are of places without one. */
   readonly Stations = STATIONS
+  readonly Portions = PORTIONS
   readonly AvailableStationNames = { high: Object.keys(STATIONS), low: Object.keys(STATIONS) }
 
   private async playStartOfJourney({ wording, terminatesAt, callingAt }: IStartOfJourneyOptions, download: boolean = false): Promise<void> {
@@ -170,6 +205,31 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
     await this.playAudioFiles(
       // "This is …"
       isTerminus ? ['3019', mid, '3018', sentence('3055'), sentence('3061')] : ['3019', end, sentence(wording), this.Stations[terminatesAt].end],
+      download,
+    )
+  }
+
+  private async playDividingTrain(options: IDividingTrainOptions, download: boolean = false): Promise<void> {
+    const { announcement, dividesAt, wording, station, portion } = options
+    const coaches = this.Portions[portion][announcement]
+
+    if (!coaches) {
+      alert("This announcement wasn't recorded for this part of the train. Try another part.")
+      return
+    }
+
+    const { mid, end } = this.Stations[station]
+    const divides = this.Stations[dividesAt].mid
+
+    await this.playAudioFiles(
+      {
+        // "On arrival at …", "the train will divide", "Any customers for …", "should travel in the …"
+        travel: ['3036', divides, '3037', sentence(wording), mid, coaches],
+        // "This is …", "where this train will divide", "Any customers for …", "should alight here and move to the …"
+        move: ['3019', divides, '3026', sentence(wording), mid, coaches],
+        // "The … coaches of the train will call at stations to …"
+        calls: [coaches, end],
+      }[announcement],
       download,
     )
   }
@@ -334,6 +394,42 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
         },
       },
     } satisfies CustomAnnouncementTab<IAtStationOptions>,
+    dividingTrain: {
+      name: 'Dividing trains',
+      component: CustomAnnouncementPane,
+      defaultState: { announcement: 'travel', dividesAt: 'york', wording: '3038', station: 'scarborough', portion: 'front-3' },
+      props: {
+        playHandler: this.playDividingTrain.bind(this),
+        presets: [
+          { name: 'Before York, front three for Scarborough', state: { announcement: 'travel' } },
+          { name: 'At York, move to the front three for Scarborough', state: { announcement: 'move' } },
+          { name: 'Front three calling at stations to Scarborough', state: { announcement: 'calls' } },
+          {
+            name: 'Before Preston, rear three for Windermere',
+            state: { announcement: 'travel', dividesAt: 'preston', station: 'windermere', portion: 'rear-3' },
+          },
+        ],
+        options: {
+          announcement: { name: 'Announcement', type: 'select', default: 'travel', options: DIVIDING_OPTIONS },
+          dividesAt: {
+            name: 'Divides at',
+            type: 'select',
+            default: 'york',
+            options: STATION_OPTIONS,
+            onlyShowWhen: state => state.announcement !== 'calls',
+          },
+          wording: {
+            name: 'Customer wording',
+            type: 'select',
+            default: '3038',
+            options: CUSTOMERS_FOR_OPTIONS,
+            onlyShowWhen: state => state.announcement !== 'calls',
+          },
+          station: { name: 'This part goes to', type: 'select', default: 'scarborough', options: STATION_OPTIONS },
+          portion: { name: 'Part of the train', type: 'select', default: 'front-3', options: PORTION_OPTIONS },
+        },
+      },
+    } satisfies CustomAnnouncementTab<IDividingTrainOptions>,
     disruption: {
       name: 'Delays & disruption',
       component: CustomAnnouncementPane,
@@ -399,6 +495,10 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
             'Door not in use, move back': '1100',
             'Carriage doors will not open here': '1092',
             'Carriage doors will not open at the next station': '1097',
+            'Front doors will not open here': '1095',
+            'Rear doors will not open here': '1096',
+            'Front doors will not open at the next station': '1220',
+            'Rear doors will not open at the next station': '1221',
           }),
           'Short platform, here': labelledButtons({
             'Front five coaches only': '5021',
@@ -464,12 +564,14 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
             'Advance tickets, reminder': '3016',
             'Keep your ticket to leave the station': '3058',
             'Ticket gates at this station': '3060',
+            'Keep your ticket to operate the gates': '3059',
           }),
           'Leaving the train': labelledButtons({
             'Check you have everything': '3056',
             'Check bags, cases and tickets': '3051',
             'Use the lifts with heavy luggage': '3057',
             'Approaching Manchester Airport': '3024',
+            'Arriving at Manchester Airport, use the lifts': '3023',
           }),
           'You can change here for…': labelledButtons({
             'Liverpool John Lennon Airport': '3070',
@@ -523,9 +625,22 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
             'Passenger alarm activated, conductor to answer': '1090',
             'Announcement system test': '1083',
           }),
+          'Staff needed in…': labelledButtons({
+            'Coach A': '1230',
+            'Coach B': '1231',
+            'Coach C': '1232',
+            'Coach D': '1233',
+            'Coach E': '1234',
+            'Coach F': '1235',
+            'Coach G': '1236',
+            'Coach H': '1237',
+            'Coach J': '1238',
+            'Coach K': '1239',
+            'Coach L': '1240',
+            'Coach M': '1241',
+          }),
         },
       },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips),
   }
 }

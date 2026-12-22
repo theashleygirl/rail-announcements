@@ -6,6 +6,7 @@ package tpe
 import (
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"rail-announcements-backend/internal/plan"
@@ -24,25 +25,36 @@ type stationClips struct {
 	End string `json:"end"`
 }
 
+// portionClips are the recordings of a part of the train, one for each dividing
+// announcement. Not every part was recorded for each of them.
+type portionClips struct {
+	Travel string `json:"travel"`
+	Move   string `json:"move"`
+	Calls  string `json:"calls"`
+}
+
 type System struct {
 	shared.Recorded
 	stations map[string]stationClips
+	portions map[string]portionClips
 }
 
 func New() (*System, error) {
 	var data struct {
 		Stations map[string]stationClips `json:"Stations"`
+		Portions map[string]portionClips `json:"Portions"`
 	}
 	if err := json.Unmarshal(instanceData, &data); err != nil {
 		return nil, fmt.Errorf("instance data: %w", err)
 	}
-	s := &System{stations: data.Stations}
+	s := &System{stations: data.Stations, portions: data.Portions}
 	var err error
 	s.Recorded, err = shared.NewRecorded(instanceData, buttonData, map[string]shared.TabFunc{
 		"startOfJourney":     shared.Tab(s.startOfJourney),
 		"departingStation":   shared.Tab(s.departingStation),
 		"approachingStation": shared.Tab(s.approachingStation),
 		"atStation":          shared.Tab(s.atStation),
+		"dividingTrain":      shared.Tab(s.dividingTrain),
 		"disruption":         shared.Tab(s.disruption),
 	})
 	return s, err
@@ -156,6 +168,52 @@ func (s *System) atStation(o atStationOptions) ([]plan.Clip, error) {
 		return nil, err
 	}
 	return append(plan.IDs("3019", station.End), shared.Sentence(o.Wording), plan.Clip{ID: terminus.End}), nil
+}
+
+type dividingTrainOptions struct {
+	Announcement string `json:"announcement"`
+	DividesAt    string `json:"dividesAt"`
+	Wording      string `json:"wording"`
+	Station      string `json:"station"`
+	Portion      string `json:"portion"`
+}
+
+var errPortion = errors.New("This announcement wasn't recorded for this part of the train. Try another part.")
+
+func (s *System) dividingTrain(o dividingTrainOptions) ([]plan.Clip, error) {
+	station, err := s.clipsFor(o.Station)
+	if err != nil {
+		return nil, err
+	}
+	divides, err := s.clipsFor(o.DividesAt)
+	if err != nil {
+		return nil, err
+	}
+
+	var clips []plan.Clip
+	var coaches string
+	portion := s.portions[o.Portion]
+	switch o.Announcement {
+	case "calls":
+		// "The … coaches of the train will call at stations to …"
+		if portion.Calls == "" {
+			return nil, errPortion
+		}
+		return plan.IDs(portion.Calls, station.End), nil
+	case "travel":
+		// "On arrival at …", "the train will divide", then "should travel in the …"
+		clips, coaches = plan.IDs("3036", divides.Mid, "3037"), portion.Travel
+	case "move":
+		// "This is …", "where this train will divide", then "should alight here and move to the …"
+		clips, coaches = plan.IDs("3019", divides.Mid, "3026"), portion.Move
+	default:
+		return nil, fmt.Errorf("unknown dividing announcement %q", o.Announcement)
+	}
+	if coaches == "" {
+		return nil, errPortion
+	}
+	// "Any customers for …"
+	return append(clips, shared.Sentence(o.Wording), plan.Clip{ID: station.Mid}, plan.Clip{ID: coaches}), nil
 }
 
 type disruptionOptions struct {
