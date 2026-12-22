@@ -17,6 +17,11 @@ export function sentence(id: string): AudioItem {
   return { id, opts: { delayStart: SENTENCE_GAP } }
 }
 
+/** The chosen sentence after a pause, or nothing where the option's "None" is chosen. */
+export function optionalSentence(id: string): AudioItem[] {
+  return id ? [sentence(id)] : []
+}
+
 /** Select options for the clips under a prefix. Each value is the clip ID without the prefix. */
 export function clipOptions(clips: ClipTable, prefix: string): { title: string; value: string }[] {
   return Object.entries(clips)
@@ -24,9 +29,9 @@ export function clipOptions(clips: ClipTable, prefix: string): { title: string; 
     .map(([id, title]) => ({ title, value: id.slice(prefix.length) }))
 }
 
-/** One button for each clip, labelled with the words it says. */
-export function clipButtons(clips: ClipTable, ids: string[]): CustomAnnouncementButton[] {
-  return ids.map(id => ({ label: clips[id], files: [id] }))
+/** One button for each label, which plays the clip beside it. For recordings too long to be their own label. */
+export function labelledButtons(clipsByLabel: Record<string, string>): CustomAnnouncementButton[] {
+  return Object.entries(clipsByLabel).map(([label, id]) => ({ label, files: [id] }))
 }
 
 /** A searchable list of every recording a system holds, for the ones no other tab offers. */

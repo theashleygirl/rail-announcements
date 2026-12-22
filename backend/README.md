@@ -247,7 +247,7 @@ For each system it writes `internal/systems/PKG`, where `PKG` is the system's
 ID in lower case without the version or the underscores (`TFL_DLR_V1` becomes
 `tfldlr`):
 
-- `testdata/parity.json.gz`: the tab, the state and the clips, for about 52,000
+- `testdata/parity.json.gz`: the tab, the state and the clips, for about 57,000
   cases over the 29 systems.
 - `data/instance.json`: the system class's own fields and getters.
 - `data/module.json`: the constants the handlers read from a module beside the

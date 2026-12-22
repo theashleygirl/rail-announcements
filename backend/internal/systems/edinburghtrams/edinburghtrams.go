@@ -20,23 +20,49 @@ type System struct{ shared.Recorded }
 
 func New() (*System, error) {
 	recorded, err := shared.NewRecorded(instanceData, buttonData, map[string]shared.TabFunc{
-		"nextStop": shared.Tab(nextStop),
-		"atStop":   shared.Tab(atStop),
+		"startOfJourney":  shared.Tab(startOfJourney),
+		"departingStop":   shared.Tab(departingStop),
+		"approachingStop": shared.Tab(approachingStop),
+		"atStop":          shared.Tab(atStop),
+		"disruption":      shared.Tab(disruption),
 	})
 	return &System{recorded}, err
 }
 
-type nextStopOptions struct {
+type startOfJourneyOptions struct {
+	Welcome     string `json:"welcome"`
+	Destination string `json:"destination"`
+}
+
+func startOfJourney(o startOfJourneyOptions) ([]plan.Clip, error) {
+	clips := plan.IDs("messages.this-tram-is-for")
+	if o.Welcome != "" {
+		clips = []plan.Clip{{ID: o.Welcome}, shared.Sentence("messages.this-tram-is-for")}
+	}
+	return append(clips, plan.Clip{ID: "stops." + o.Destination}), nil
+}
+
+type departingStopOptions struct {
+	Destination string `json:"destination"`
+	NextStop    string `json:"nextStop"`
+	Connection  string `json:"connection"`
+}
+
+func departingStop(o departingStopOptions) ([]plan.Clip, error) {
+	clips := plan.IDs("messages.this-tram-is-for", "stops."+o.Destination)
+	clips = append(clips, shared.Sentence("messages.next-stop"), plan.Clip{ID: "stops." + o.NextStop})
+	return append(clips, shared.OptionalSentence(o.Connection)...), nil
+}
+
+type approachingStopOptions struct {
 	Stop       string `json:"stop"`
 	Connection string `json:"connection"`
 	IsTerminus bool   `json:"isTerminus"`
 }
 
-func nextStop(o nextStopOptions) ([]plan.Clip, error) {
+func approachingStop(o approachingStopOptions) ([]plan.Clip, error) {
 	clips := plan.IDs("messages.next-stop", "stops."+o.Stop)
-	if o.Connection != "" {
-		clips = append(clips, shared.Sentence(o.Connection))
-	}
+	clips = append(clips, shared.OptionalSentence(o.Connection)...)
 	if o.IsTerminus {
 		clips = append(clips, shared.Sentence("messages.approaching-terminus"))
 	}
@@ -55,4 +81,18 @@ func atStop(o atStopOptions) ([]plan.Clip, error) {
 		return append(clips, shared.Sentence("messages.this-tram-terminates-here"), shared.Sentence("messages.please-leave-the-tram")), nil
 	}
 	return append(clips, shared.Sentence("messages.this-tram-is-for"), plan.Clip{ID: "stops." + o.Destination}), nil
+}
+
+type disruptionOptions struct {
+	Disruption   string `json:"disruption"`
+	TerminatesAt string `json:"terminatesAt"`
+}
+
+// disruption plays one clip, which is the option's value. Terminating early
+// was recorded once for each place.
+func disruption(o disruptionOptions) ([]plan.Clip, error) {
+	if o.Disruption == "terminating early" {
+		return plan.IDs("messages.terminate-at-" + o.TerminatesAt), nil
+	}
+	return plan.IDs(o.Disruption), nil
 }

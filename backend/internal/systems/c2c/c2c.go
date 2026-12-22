@@ -29,9 +29,11 @@ func New() (*System, error) {
 	}
 	s := &System{stations: stations}
 	s.Recorded, err = shared.NewRecorded(instanceData, buttonData, map[string]shared.TabFunc{
-		"startOfJourney": shared.Tab(s.startOfJourney),
-		"station":        shared.Tab(s.station),
-		"disruption":     shared.Tab(s.disruption),
+		"startOfJourney":     shared.Tab(s.startOfJourney),
+		"departingStation":   shared.Tab(s.departingStation),
+		"approachingStation": shared.Tab(s.approachingStation),
+		"atStation":          shared.Tab(s.atStation),
+		"disruption":         shared.Tab(s.disruption),
 	})
 	return s, err
 }
@@ -65,7 +67,23 @@ func (s *System) startOfJourney(o startOfJourneyOptions) ([]plan.Clip, error) {
 	return append(clips, plan.Pluralise(stops, plan.PluraliseOptions{AndID: "ann.496"})...), nil
 }
 
-type stationOptions struct {
+type departingStationOptions struct {
+	TerminatesAt string `json:"terminatesAtCode"`
+	NextStation  string `json:"nextStationCode"`
+}
+
+func (s *System) departingStation(o departingStationOptions) ([]plan.Clip, error) {
+	for _, crs := range []string{o.TerminatesAt, o.NextStation} {
+		if err := s.stations.Validate(crs, "high"); err != nil {
+			return nil, err
+		}
+	}
+	// "Welcome aboard the c2c rail service to …", "The next station is …"
+	clips := plan.IDs("ann.503", "stations."+o.TerminatesAt)
+	return append(clips, shared.Sentence("ann.500"), plan.Clip{ID: "stations." + o.NextStation}), nil
+}
+
+type approachingStationOptions struct {
 	Wording     string `json:"wording"`
 	Station     string `json:"stationCode"`
 	IsFinalStop bool   `json:"isFinalStop"`
@@ -73,7 +91,7 @@ type stationOptions struct {
 	MindTheGap  bool   `json:"mindTheGap"`
 }
 
-func (s *System) station(o stationOptions) ([]plan.Clip, error) {
+func (s *System) approachingStation(o approachingStationOptions) ([]plan.Clip, error) {
 	if err := s.stations.Validate(o.Station, "high"); err != nil {
 		return nil, err
 	}
@@ -94,6 +112,37 @@ func (s *System) station(o stationOptions) ([]plan.Clip, error) {
 		clips = append(clips, shared.Sentence("ann.509"), shared.Sentence("ann.508"))
 	}
 	return clips, nil
+}
+
+type atStationOptions struct {
+	Wording      string `json:"wording"`
+	Station      string `json:"stationCode"`
+	IsFinalStop  bool   `json:"isFinalStop"`
+	ChangeFor    string `json:"changeFor"`
+	TerminatesAt string `json:"terminatesAtCode"`
+}
+
+func (s *System) atStation(o atStationOptions) ([]plan.Clip, error) {
+	if err := s.stations.Validate(o.Station, "high"); err != nil {
+		return nil, err
+	}
+	if !o.IsFinalStop {
+		if err := s.stations.Validate(o.TerminatesAt, "high"); err != nil {
+			return nil, err
+		}
+	}
+	clips := plan.IDs(o.Wording, "stations."+o.Station)
+	if o.IsFinalStop {
+		clips = append(clips, plan.Clip{ID: "ann.507"})
+	}
+	if o.ChangeFor != "" {
+		clips = append(clips, shared.Sentence("ann.250"), plan.Clip{ID: o.ChangeFor})
+	}
+	if o.IsFinalStop {
+		return append(clips, shared.Sentence("ann.509"), shared.Sentence("ann.508")), nil
+	}
+	// "Welcome aboard the c2c rail service to …"
+	return append(clips, shared.Sentence("ann.503"), plan.Clip{ID: "stations." + o.TerminatesAt}), nil
 }
 
 type disruptionOptions struct {

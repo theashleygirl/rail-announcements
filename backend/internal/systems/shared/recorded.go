@@ -18,6 +18,15 @@ const libraryTab = "library"
 // Sentence is a clip after a pause, for one which starts a new sentence.
 func Sentence(id string) plan.Clip { return plan.Clip{ID: id, Delay: SentenceGap} }
 
+// OptionalSentence is the chosen sentence after a pause, or nothing where the
+// option's "None" is chosen.
+func OptionalSentence(id string) []plan.Clip {
+	if id == "" {
+		return nil
+	}
+	return []plan.Clip{Sentence(id)}
+}
+
 // TabFunc builds what one tab plays in a state.
 type TabFunc func(state json.RawMessage) ([]plan.Clip, error)
 

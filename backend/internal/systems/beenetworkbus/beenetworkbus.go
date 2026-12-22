@@ -20,31 +20,47 @@ type System struct{ shared.Recorded }
 
 func New() (*System, error) {
 	recorded, err := shared.NewRecorded(instanceData, buttonData, map[string]shared.TabFunc{
-		"nextStop": shared.Tab(nextStop),
-		"service":  shared.Tab(service),
+		"startOfJourney":  shared.Tab(startOfJourney),
+		"departingStop":   shared.Tab(departingStop),
+		"approachingStop": shared.Tab(approachingStop),
 	})
 	return &System{recorded}, err
 }
 
-type nextStopOptions struct {
+type startOfJourneyOptions struct {
+	Route       string `json:"route"`
+	Destination string `json:"destination"`
+}
+
+func startOfJourney(o startOfJourneyOptions) ([]plan.Clip, error) {
+	return plan.IDs("messages.this-is-a", "routes."+o.Route, "messages.service-to", "stops."+o.Destination), nil
+}
+
+type departingStopOptions struct {
+	Route           string `json:"route"`
+	Destination     string `json:"destination"`
+	NextStopWording string `json:"nextStopWording"`
+	NextStop        string `json:"nextStop"`
+}
+
+func departingStop(o departingStopOptions) ([]plan.Clip, error) {
+	clips := plan.IDs("messages.this-is-a", "routes."+o.Route, "messages.service-to", "stops."+o.Destination)
+	return append(clips, shared.Sentence(o.NextStopWording), plan.Clip{ID: "stops." + o.NextStop}), nil
+}
+
+type approachingStopOptions struct {
+	Wording     string `json:"wording"`
 	Stop        string `json:"stop"`
-	IsDiverted  bool   `json:"isDiverted"`
 	IsTerminus  bool   `json:"isTerminus"`
 	Interchange string `json:"interchange"`
 }
 
-func nextStop(o nextStopOptions) ([]plan.Clip, error) {
-	intro := "messages.the-next-stop-is"
-	if o.IsDiverted {
-		intro = "messages.diversion-and-next-stop"
-	}
-	clips := plan.IDs(intro, "stops."+o.Stop)
+func approachingStop(o approachingStopOptions) ([]plan.Clip, error) {
+	clips := plan.IDs(o.Wording, "stops."+o.Stop)
 	if o.IsTerminus {
 		clips = append(clips, plan.Clip{ID: "messages.where-this-service-terminates"})
 	}
-	if o.Interchange != "" {
-		clips = append(clips, shared.Sentence(o.Interchange))
-	}
+	clips = append(clips, shared.OptionalSentence(o.Interchange)...)
 	if o.IsTerminus {
 		clips = append(clips,
 			shared.Sentence("messages.please-make-sure-you-take-all-your-belongings-with-you"),
@@ -52,13 +68,4 @@ func nextStop(o nextStopOptions) ([]plan.Clip, error) {
 		)
 	}
 	return clips, nil
-}
-
-type serviceOptions struct {
-	Route       string `json:"route"`
-	Destination string `json:"destination"`
-}
-
-func service(o serviceOptions) ([]plan.Clip, error) {
-	return plan.IDs("messages.this-is-a", "routes."+o.Route, "messages.service-to", "stops."+o.Destination), nil
 }

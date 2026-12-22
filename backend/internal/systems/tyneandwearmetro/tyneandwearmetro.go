@@ -30,11 +30,12 @@ func New() (*System, error) {
 	}
 	s := &System{clips: clips}
 	s.Recorded, err = shared.NewRecorded(instanceData, buttonData, map[string]shared.TabFunc{
-		"nextTrain":      shared.Tab(s.nextTrain),
-		"trainDue":       shared.Tab(s.trainDue),
-		"onTrain":        shared.Tab(s.onTrain),
-		"disruption":     shared.Tab(s.disruption),
-		"replacementBus": shared.Tab(s.replacementBus),
+		"nextTrain":          shared.Tab(s.nextTrain),
+		"trainDue":           shared.Tab(s.trainDue),
+		"departingStation":   shared.Tab(s.departingStation),
+		"approachingStation": shared.Tab(s.approachingStation),
+		"disruption":         shared.Tab(s.disruption),
+		"replacementBus":     shared.Tab(s.replacementBus),
 	})
 	return s, err
 }
@@ -53,6 +54,7 @@ func (s *System) inVoice(voice string, clips []plan.Clip) ([]plan.Clip, error) {
 
 type nextTrainOptions struct {
 	Voice       string `json:"voice"`
+	Wording     string `json:"wording"`
 	Platform    string `json:"platform"`
 	Destination string `json:"destination"`
 	Via         string `json:"via"`
@@ -61,7 +63,7 @@ type nextTrainOptions struct {
 // In every announcement, `_N` is a word's recording for the middle of a
 // sentence and `_E` the one for its end.
 func (s *System) nextTrain(o nextTrainOptions) ([]plan.Clip, error) {
-	clips := plan.IDs("MTS01_1", o.Platform+"_N", "MTS01_2")
+	clips := plan.IDs(o.Wording+"_1", o.Platform+"_N", o.Wording+"_2")
 	if o.Via == "" {
 		clips = append(clips, plan.IDs(o.Destination+"_E")...)
 	} else {
@@ -80,19 +82,34 @@ func (s *System) trainDue(o trainDueOptions) ([]plan.Clip, error) {
 	return s.inVoice(o.Voice, plan.IDs("MTS28_1", o.Destination+"_N", "MTS28_2", o.Minutes+"_N", "MTS28_3"))
 }
 
-type onTrainOptions struct {
+type departingStationOptions struct {
 	Voice       string `json:"voice"`
 	Station     string `json:"station"`
 	NextStation string `json:"nextStation"`
 }
 
-func (s *System) onTrain(o onTrainOptions) ([]plan.Clip, error) {
+func (s *System) departingStation(o departingStationOptions) ([]plan.Clip, error) {
 	return s.inVoice(o.Voice, []plan.Clip{
 		{ID: "MTS26_1"},
 		{ID: o.Station + "_E"},
 		shared.Sentence("MTS26_2"),
 		{ID: o.NextStation + "_E"},
 	})
+}
+
+type approachingStationOptions struct {
+	Voice      string `json:"voice"`
+	Station    string `json:"station"`
+	Connection string `json:"connection"`
+}
+
+// approachingStation ignores a connection in the female voice, which recorded
+// none: the website hides the option there.
+func (s *System) approachingStation(o approachingStationOptions) ([]plan.Clip, error) {
+	if o.Voice == "male" && o.Connection != "" {
+		return s.inVoice(o.Voice, plan.IDs("MTS26_2", o.Station+"_N", o.Connection))
+	}
+	return s.inVoice(o.Voice, plan.IDs("MTS26_2", o.Station+"_E"))
 }
 
 type disruptionOptions struct {

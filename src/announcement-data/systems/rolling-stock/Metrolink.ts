@@ -7,22 +7,29 @@ import AnnouncementSystem, {
   CustomAnnouncementTab,
   CustomButtonTab,
 } from '../../AnnouncementSystem'
-import { ClipTable, clipButtons, clipLibraryTab, clipOptions } from '../../clipLibrary'
+import { ClipTable, clipLibraryTab, clipOptions, labelledButtons, sentence } from '../../clipLibrary'
 import ClipsJson from './clips/Metrolink.json'
 
 const Clips: ClipTable = ClipsJson
 
-interface INextStopOptions {
-  stop: string
-  note: string
-}
-
-interface IServiceOptions {
+interface IStartOfJourneyOptions {
   destination: string
   via: string
 }
 
-interface ITerminusOptions {
+interface IDepartingStopOptions {
+  destination: string
+  via: string
+  nextStop: string
+  note: string
+}
+
+interface IApproachingStopOptions {
+  stop: string
+  note: string
+}
+
+interface IAtStopOptions {
   stop: string
 }
 
@@ -59,9 +66,13 @@ const VIA_OPTIONS = [
   { title: 'Woodlands Road', value: 'W' },
 ]
 
+const TERMINATES = 'TERM'
 const NOTE_OPTIONS = [
   { title: 'None', value: '' },
-  ...M5000_CLIPS.filter(clip => clip.value === 'TERM' || (clip.value.startsWith('CN') && clip.value.length > 3)),
+  ...M5000_CLIPS.filter(clip => clip.value === TERMINATES || (clip.value.startsWith('CN') && clip.value.length > 3)).map(clip => ({
+    ...clip,
+    title: `… ${clip.title.replace(/^Where/, 'where')}`,
+  })),
 ]
 
 const T68_ROUTES: [title: string, prefix: string][] = [
@@ -94,111 +105,171 @@ export default class Metrolink extends AnnouncementSystem {
 
   readonly ClipIds: string[] = Object.keys(Clips)
 
-  private async playNextStop({ stop, note }: INextStopOptions, download: boolean = false): Promise<void> {
-    await this.playAudioFiles([`m5000.${stop}`, ...(note ? [`m5000.${note}`] : [])], download)
+  /** Common routes were recorded whole. The rest join the plain destination and the "via" recordings. */
+  private serviceTo(destination: string, via: string): string[] {
+    const whole = `m5000.${via || 'D'}${destination}`
+
+    return this.ClipIds.includes(whole) ? [whole] : [`m5000.D${destination}`, `m5000.${via}VIA`]
   }
 
-  /** Common routes were recorded whole. The rest join the plain destination and the "via" recordings. */
-  private async playService({ destination, via }: IServiceOptions, download: boolean = false): Promise<void> {
-    const whole = `m5000.${via || 'D'}${destination}`
-    const files: AudioItem[] = this.ClipIds.includes(whole) ? [whole] : [`m5000.D${destination}`, `m5000.${via}VIA`]
+  private async playStartOfJourney({ destination, via }: IStartOfJourneyOptions, download: boolean = false): Promise<void> {
+    await this.playAudioFiles(this.serviceTo(destination, via), download)
+  }
+
+  private async playDepartingStop(options: IDepartingStopOptions, download: boolean = false): Promise<void> {
+    const { destination, via, nextStop, note } = options
+    const files: AudioItem[] = [...this.serviceTo(destination, via), sentence(`m5000.${nextStop}`)]
+
+    if (note) files.push(`m5000.${note}`)
 
     await this.playAudioFiles(files, download)
   }
 
-  private async playTerminus({ stop }: ITerminusOptions, download: boolean = false): Promise<void> {
+  private async playApproachingStop({ stop, note }: IApproachingStopOptions, download: boolean = false): Promise<void> {
+    await this.playAudioFiles([`m5000.${stop}`, ...(note ? [`m5000.${note}`] : [])], download)
+  }
+
+  private async playAtStop({ stop }: IAtStopOptions, download: boolean = false): Promise<void> {
     await this.playAudioFiles([`m5000.T${stop}`], download)
   }
 
   readonly customAnnouncementTabs: Record<string, AnyCustomAnnouncementTab> = {
-    nextStop: {
-      name: 'M5000 next stop',
-      component: CustomAnnouncementPane,
-      defaultState: { stop: 'SPS', note: '' },
-      props: {
-        playHandler: this.playNextStop.bind(this),
-        presets: [
-          { name: 'Cornbrook, change for Altrincham and Eccles', state: { stop: 'CNK', note: 'CN01' } },
-          { name: 'Bury, where this service terminates', state: { stop: 'BRY', note: 'TERM' } },
-        ],
-        options: {
-          stop: { name: 'Next stop', type: 'select', default: 'SPS', options: STOP_OPTIONS },
-          note: { name: 'Followed by', type: 'select', default: '', options: NOTE_OPTIONS },
-        },
-      },
-    } satisfies CustomAnnouncementTab<INextStopOptions>,
-    service: {
-      name: 'M5000 destination',
+    startOfJourney: {
+      name: 'Start of journey',
       component: CustomAnnouncementPane,
       defaultState: { destination: 'BRY', via: '' },
       props: {
-        playHandler: this.playService.bind(this),
+        playHandler: this.playStartOfJourney.bind(this),
         presets: [
-          { name: 'Manchester Airport via Market Street', state: { destination: 'AIR', via: 'H' } },
-          { name: 'Rochdale via Oldham', state: { destination: 'RTC', via: 'O' } },
+          { name: 'Altrincham to Bury', state: { destination: 'BRY' } },
+          { name: 'Bury to Altrincham', state: { destination: 'ALT' } },
+          { name: 'East Didsbury to Rochdale, via Oldham', state: { destination: 'RTC', via: 'O' } },
+          { name: 'Rochdale to East Didsbury', state: { destination: 'EDD' } },
+          { name: 'Victoria to Manchester Airport, via Market Street', state: { destination: 'AIR', via: 'H' } },
+          { name: 'Manchester Airport to Victoria', state: { destination: 'VIC' } },
+          { name: 'Eccles to Ashton-under-Lyne', state: { destination: 'ASH' } },
+          { name: 'Ashton-under-Lyne to Eccles', state: { destination: 'ECC' } },
         ],
         options: {
-          destination: { name: 'Destination', type: 'select', default: 'BRY', options: DESTINATION_OPTIONS },
+          destination: { name: 'Terminates at', type: 'select', default: 'BRY', options: DESTINATION_OPTIONS },
           via: { name: 'Via', type: 'select', default: '', options: VIA_OPTIONS },
         },
       },
-    } satisfies CustomAnnouncementTab<IServiceOptions>,
-    terminus: {
-      name: 'M5000 terminus',
+    } satisfies CustomAnnouncementTab<IStartOfJourneyOptions>,
+    departingStop: {
+      name: 'Departing stop',
+      component: CustomAnnouncementPane,
+      defaultState: { destination: 'BRY', via: '', nextStop: 'NAV', note: '' },
+      props: {
+        playHandler: this.playDepartingStop.bind(this),
+        presets: [
+          { name: 'Altrincham, for Bury', state: { destination: 'BRY', nextStop: 'NAV' } },
+          { name: 'Bury, for Altrincham', state: { destination: 'ALT', nextStop: 'RAD' } },
+          { name: 'Deansgate-Castlefield, for Altrincham', state: { destination: 'ALT', nextStop: 'CNK', note: 'CN11' } },
+          { name: 'Trafford Bar, for Rochdale', state: { destination: 'RTC', via: 'O', nextStop: 'CNK' } },
+          { name: 'Radcliffe, for Bury', state: { destination: 'BRY', nextStop: 'BRY', note: TERMINATES } },
+        ],
+        options: {
+          destination: { name: 'Terminates at', type: 'select', default: 'BRY', options: DESTINATION_OPTIONS },
+          via: { name: 'Via', type: 'select', default: '', options: VIA_OPTIONS },
+          nextStop: { name: 'Next stop', type: 'select', default: 'NAV', options: STOP_OPTIONS },
+          note: { name: 'Next stop information', type: 'select', default: '', options: NOTE_OPTIONS },
+        },
+      },
+    } satisfies CustomAnnouncementTab<IDepartingStopOptions>,
+    approachingStop: {
+      name: 'Approaching stop',
+      component: CustomAnnouncementPane,
+      defaultState: { stop: 'SPS', note: '' },
+      props: {
+        playHandler: this.playApproachingStop.bind(this),
+        presets: [
+          { name: "St Peter's Square", state: { stop: 'SPS' } },
+          { name: 'Cornbrook, change for Altrincham and Eccles', state: { stop: 'CNK', note: 'CN01' } },
+          { name: 'Victoria, change for Oldham and Rochdale', state: { stop: 'VIC', note: 'CN12' } },
+          { name: "St Werburgh's Road, change for Manchester Airport", state: { stop: 'SWR', note: 'CN24' } },
+          { name: 'Bury (terminating)', state: { stop: 'BRY', note: TERMINATES } },
+          { name: 'Altrincham (terminating)', state: { stop: 'ALT', note: TERMINATES } },
+          { name: 'Manchester Airport (terminating)', state: { stop: 'AIR', note: TERMINATES } },
+          { name: 'Piccadilly (terminating, change here)', state: { stop: 'PIC', note: 'CNXX_TERMINATES' } },
+        ],
+        options: {
+          stop: { name: 'Stop', type: 'select', default: 'SPS', options: STOP_OPTIONS },
+          note: { name: 'Stop information', type: 'select', default: '', options: NOTE_OPTIONS },
+        },
+      },
+    } satisfies CustomAnnouncementTab<IApproachingStopOptions>,
+    atStop: {
+      name: 'At final stop',
       component: CustomAnnouncementPane,
       defaultState: { stop: 'BRY' },
       props: {
-        playHandler: this.playTerminus.bind(this),
+        playHandler: this.playAtStop.bind(this),
+        presets: [
+          { name: 'Bury (terminating)', state: { stop: 'BRY' } },
+          { name: 'Altrincham (terminating)', state: { stop: 'ALT' } },
+          { name: 'East Didsbury (terminating)', state: { stop: 'EDD' } },
+          { name: 'Rochdale Town Centre (terminating)', state: { stop: 'RTC' } },
+          { name: 'Manchester Airport (terminating)', state: { stop: 'AIR' } },
+        ],
         options: {
-          stop: { name: 'This service terminates at', type: 'select', default: 'BRY', options: TERMINUS_OPTIONS },
+          stop: { name: 'This stop', type: 'select', default: 'BRY', options: TERMINUS_OPTIONS },
         },
       },
-    } satisfies CustomAnnouncementTab<ITerminusOptions>,
-    t68: {
-      name: 'T68',
-      component: CustomButtonPane,
-      props: { buttonSections: Object.fromEntries(T68_ROUTES.map(([title, prefix]) => [title, t68Buttons(prefix)])) },
-    } satisfies CustomButtonTab,
+    } satisfies CustomAnnouncementTab<IAtStopOptions>,
     announcements: {
-      name: 'Stops and specials',
+      name: 'Announcement buttons',
       component: CustomButtonPane,
       props: {
         buttonSections: {
-          'At the tram stop': [
-            { label: 'Icy surfaces', files: ['station.adverse-weather-surfaces-icy'] },
-            { label: 'Slippery surfaces', files: ['station.adverse-weather-surfaces-slippery'] },
-            { label: 'Hot weather', files: ['station.hot-weather-carry-water-if-feel-unwell'] },
-            { label: 'Offer your seat (blue badge)', files: ['station.blue-badge-offer-seat-where-possible'] },
-            { label: 'Offer your seat', files: ['station.harder-to-stand-offer-seat'] },
-            { label: 'Offer your seat (longer)', files: ['station.harder-to-stand-offer-seat-appreciated'] },
-            { label: 'Offer your seat (longer, alternate)', files: ['station.harder-to-stand-offer-seat-appreciated-01'] },
-            { label: 'Touch in and touch out', files: ['station.contactless-smartcard-touch-in-touch-out'] },
-            { label: 'Pay as you go with contactless', files: ['station.did-you-know-pay-as-you-go-with-contactless'] },
-            { label: 'Smart readers not accepting cards', files: ['station.smart-readers-not-accepting'] },
-            { label: 'Smart readers not accepting contactless', files: ['station.smart-readers-not-accepting-contactless'] },
-            { label: 'Fare evasion', files: ['station.metrolink-take-fare-evasion-seriously'] },
-            { label: 'For Bury, change in the city centre', files: ['station.for-bury-change-in-city-centre'] },
-            { label: 'Keep belongings with you', files: ['station.keep-posessions-with-you-report-suspicions'] },
-            { label: 'Keep belongings with you (alternate)', files: ['station.keep-posessions-with-you-report-suspicions-01'] },
-            { label: 'See it, say it, sorted', files: ['station.see-it-say-it-sorted'] },
-            { label: 'Security announcement', files: ['station.security-annoucement'] },
-            { label: 'No smoking', files: ['station.smoking-is-not-permitted'] },
-            { label: 'Lift out of service', files: ['station.lift-out-of-service'] },
-            { label: 'Lift out of service (alternate)', files: ['station.lift-out-of-service-mp3'] },
-            { label: 'Line closed for the night', files: ['station.line-closed-no-further-services'] },
-          ],
-          'Manchester City specials': clipButtons(Clips, [
-            'm5000.BD_PIK',
-            'm5000.BD_NIM',
-            'm5000.BD_HTH',
-            'm5000.BD_ECM',
-            'm5000.DB_PIK',
-            'm5000.DB_NIM',
-            'm5000.DB_HTH',
-            'm5000.DB_ECM',
-          ]),
+          'Safety & security': labelledButtons({
+            'See it, say it, sorted': 'station.see-it-say-it-sorted',
+            'Keep your belongings with you': 'station.keep-posessions-with-you-report-suspicions',
+            'Keep your belongings with you (alternate)': 'station.keep-posessions-with-you-report-suspicions-01',
+            'You are being recorded on CCTV': 'station.security-annoucement',
+            'No smoking or e-cigarettes': 'station.smoking-is-not-permitted',
+            'Slippery surfaces': 'station.adverse-weather-surfaces-slippery',
+            'Icy surfaces': 'station.adverse-weather-surfaces-icy',
+            'Hot weather, carry water': 'station.hot-weather-carry-water-if-feel-unwell',
+          }),
+          'On board': labelledButtons({
+            'Offer your seat': 'station.harder-to-stand-offer-seat',
+            'Offer your seat, appreciated': 'station.harder-to-stand-offer-seat-appreciated',
+            'Offer your seat, appreciated (alternate)': 'station.harder-to-stand-offer-seat-appreciated-01',
+            'Offer your seat to blue badge wearers': 'station.blue-badge-offer-seat-where-possible',
+          }),
+          Tickets: labelledButtons({
+            'Touch in and touch out': 'station.contactless-smartcard-touch-in-touch-out',
+            'Pay as you go with contactless': 'station.did-you-know-pay-as-you-go-with-contactless',
+            'Smart readers not accepting cards': 'station.smart-readers-not-accepting',
+            'Smart readers not accepting contactless': 'station.smart-readers-not-accepting-contactless',
+            'Fare evasion': 'station.metrolink-take-fare-evasion-seriously',
+          }),
+          'Delays & closures': labelledButtons({
+            'For Bury, change in the city centre': 'station.for-bury-change-in-city-centre',
+            'Line closed, no more services': 'station.line-closed-no-further-services',
+            'Lift out of service': 'station.lift-out-of-service',
+            'Lift out of service (alternate)': 'station.lift-out-of-service-mp3',
+          }),
+          'Manchester City, for Droylsden': labelledButtons({
+            'Vincent Kompany, Piccadilly': 'm5000.BD_PIK',
+            'James Milner, New Islington': 'm5000.BD_NIM',
+            'Joe Hart, Holt Town': 'm5000.BD_HTH',
+            'Roberto Mancini, Etihad Campus': 'm5000.BD_ECM',
+          }),
+          'Manchester City, for Bury': labelledButtons({
+            'Vincent Kompany, Piccadilly': 'm5000.DB_PIK',
+            'James Milner, New Islington': 'm5000.DB_NIM',
+            'Joe Hart, Holt Town': 'm5000.DB_HTH',
+            'Roberto Mancini, Etihad Campus': 'm5000.DB_ECM',
+          }),
         },
       },
+    } satisfies CustomButtonTab,
+    t68: {
+      name: 'T68 buttons',
+      component: CustomButtonPane,
+      props: { buttonSections: Object.fromEntries(T68_ROUTES.map(([title, prefix]) => [title, t68Buttons(prefix)])) },
     } satisfies CustomButtonTab,
     library: clipLibraryTab(this, Clips),
   }

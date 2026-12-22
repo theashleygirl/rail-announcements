@@ -1,20 +1,28 @@
 import CustomAnnouncementPane from '@components/PanelPanes/CustomAnnouncementPane'
 import CustomButtonPane from '@components/PanelPanes/CustomButtonPane'
-import AnnouncementSystem, { AnyCustomAnnouncementTab, CustomAnnouncementTab, CustomButtonTab } from '../../AnnouncementSystem'
-import { clipButtons, clipLibraryTab, clipOptions, sentence } from '../../clipLibrary'
+import AnnouncementSystem, { AnyCustomAnnouncementTab, AudioItem, CustomAnnouncementTab, CustomButtonTab } from '../../AnnouncementSystem'
+import { clipLibraryTab, clipOptions, labelledButtons, sentence } from '../../clipLibrary'
 import Clips from './clips/BlackpoolTrams.json'
 
 type Announcer = 'andy' | 'bryan'
 
-interface INextStopOptions {
+interface IStartOfJourneyOptions {
+  announcer: Announcer
+  destination: string
+  doorWarning: boolean
+}
+
+interface IDepartingStopOptions {
+  announcer: Announcer
+  doorWarning: boolean
+  destination: string
+  nextStop: string
+}
+
+interface IApproachingStopOptions {
   announcer: Announcer
   stop: string
   isTerminus: boolean
-}
-
-interface IDestinationOptions {
-  announcer: Announcer
-  destination: string
 }
 
 interface IAtStopOptions {
@@ -63,18 +71,40 @@ export default class BlackpoolTrams extends AnnouncementSystem {
     return false
   }
 
-  private async playNextStop({ announcer, stop, isTerminus }: INextStopOptions, download: boolean = false): Promise<void> {
+  private async playStartOfJourney(options: IStartOfJourneyOptions, download: boolean = false): Promise<void> {
+    const { announcer, destination, doorWarning } = options
+    if (!this.validateStop(announcer, destination)) return
+
+    const wording = WORDING[announcer]
+    const files: AudioItem[] = [wording.destination, `${announcer}.stops.${destination}`]
+
+    if (doorWarning) files.push(sentence(wording.doors))
+
+    await this.playAudioFiles(files, download)
+  }
+
+  private async playDepartingStop(options: IDepartingStopOptions, download: boolean = false): Promise<void> {
+    const { announcer, doorWarning, destination, nextStop } = options
+    if (!this.validateStop(announcer, destination) || !this.validateStop(announcer, nextStop)) return
+
+    const wording = WORDING[announcer]
+
+    await this.playAudioFiles(
+      [
+        ...(doorWarning ? [wording.doors, sentence(wording.destination)] : [wording.destination]),
+        `${announcer}.stops.${destination}`,
+        sentence(wording.nextStop),
+        `${announcer}.stops.${nextStop}`,
+      ],
+      download,
+    )
+  }
+
+  private async playApproachingStop({ announcer, stop, isTerminus }: IApproachingStopOptions, download: boolean = false): Promise<void> {
     if (!this.validateStop(announcer, stop)) return
 
     const { nextStop, terminus } = WORDING[announcer]
     await this.playAudioFiles([nextStop, `${announcer}.stops.${stop}`, ...(isTerminus ? [terminus] : [])], download)
-  }
-
-  private async playDestination({ announcer, destination }: IDestinationOptions, download: boolean = false): Promise<void> {
-    if (!this.validateStop(announcer, destination)) return
-
-    const wording = WORDING[announcer]
-    await this.playAudioFiles([wording.destination, `${announcer}.stops.${destination}`, sentence(wording.doors)], download)
   }
 
   private async playAtStop({ stop, isTerminus }: IAtStopOptions, download: boolean = false): Promise<void> {
@@ -89,73 +119,117 @@ export default class BlackpoolTrams extends AnnouncementSystem {
   }
 
   readonly customAnnouncementTabs: Record<string, AnyCustomAnnouncementTab> = {
-    nextStop: {
-      name: 'Next stop',
+    startOfJourney: {
+      name: 'Start of journey',
       component: CustomAnnouncementPane,
-      defaultState: { announcer: 'andy', stop: 'north-pier', isTerminus: false },
+      defaultState: { announcer: 'andy', destination: 'starr-gate', doorWarning: true },
       props: {
-        playHandler: this.playNextStop.bind(this),
+        playHandler: this.playStartOfJourney.bind(this),
         presets: [
-          { name: 'Tower (Andy)', state: { announcer: 'andy', stop: 'tower' } },
-          { name: 'Tower (Bryan)', state: { announcer: 'bryan', stop: 'tower' } },
-          { name: 'Starr Gate, terminus (Andy)', state: { announcer: 'andy', stop: 'starr-gate', isTerminus: true } },
-          { name: 'Fleetwood Ferry, terminus (Bryan)', state: { announcer: 'bryan', stop: 'fleetwood-ferry', isTerminus: true } },
+          { name: 'Fleetwood Ferry to Starr Gate (Andy)', state: { destination: 'starr-gate' } },
+          { name: 'Fleetwood Ferry to Starr Gate (Bryan)', state: { announcer: 'bryan', destination: 'starr-gate' } },
+          { name: 'Starr Gate to Fleetwood Ferry (Andy)', state: { destination: 'fleetwood-ferry' } },
+          { name: 'Starr Gate to Fleetwood Ferry (Bryan)', state: { announcer: 'bryan', destination: 'fleetwood-ferry' } },
         ],
         options: {
           announcer: { name: 'Announcer', type: 'select', default: 'andy', options: ANNOUNCER_OPTIONS },
-          stop: { name: 'Next stop', type: 'select', default: 'north-pier', options: STOP_OPTIONS },
-          isTerminus: { name: 'Terminates here?', type: 'boolean', default: false },
+          destination: { name: 'Terminates at', type: 'select', default: 'starr-gate', options: STOP_OPTIONS },
+          doorWarning: { name: 'Door warning', type: 'boolean', default: true },
         },
       },
-    } satisfies CustomAnnouncementTab<INextStopOptions>,
-    destination: {
-      name: 'Destination',
+    } satisfies CustomAnnouncementTab<IStartOfJourneyOptions>,
+    departingStop: {
+      name: 'Departing stop',
       component: CustomAnnouncementPane,
-      defaultState: { announcer: 'andy', destination: 'starr-gate' },
+      defaultState: { announcer: 'andy', doorWarning: true, destination: 'starr-gate', nextStop: 'tower' },
       props: {
-        playHandler: this.playDestination.bind(this),
+        playHandler: this.playDepartingStop.bind(this),
+        presets: [
+          { name: 'North Pier, for Starr Gate (Andy)', state: { nextStop: 'tower' } },
+          { name: 'North Pier, for Starr Gate (Bryan)', state: { announcer: 'bryan', nextStop: 'tower' } },
+          { name: 'Tower, for Fleetwood Ferry (Andy)', state: { destination: 'fleetwood-ferry', nextStop: 'north-pier' } },
+          {
+            name: 'Tower, for Fleetwood Ferry (Bryan)',
+            state: { announcer: 'bryan', destination: 'fleetwood-ferry', nextStop: 'north-pier' },
+          },
+        ],
         options: {
           announcer: { name: 'Announcer', type: 'select', default: 'andy', options: ANNOUNCER_OPTIONS },
-          destination: { name: 'Destination', type: 'select', default: 'starr-gate', options: STOP_OPTIONS },
+          doorWarning: { name: 'Door warning', type: 'boolean', default: true },
+          destination: { name: 'Terminates at', type: 'select', default: 'starr-gate', options: STOP_OPTIONS },
+          nextStop: { name: 'Next stop', type: 'select', default: 'tower', options: STOP_OPTIONS },
         },
       },
-    } satisfies CustomAnnouncementTab<IDestinationOptions>,
+    } satisfies CustomAnnouncementTab<IDepartingStopOptions>,
+    approachingStop: {
+      name: 'Approaching stop',
+      component: CustomAnnouncementPane,
+      defaultState: { announcer: 'andy', stop: 'north-pier', isTerminus: false },
+      props: {
+        playHandler: this.playApproachingStop.bind(this),
+        presets: [
+          { name: 'Tower (Andy)', state: { stop: 'tower' } },
+          { name: 'Tower (Bryan)', state: { announcer: 'bryan', stop: 'tower' } },
+          { name: 'Pleasure Beach (Andy)', state: { stop: 'pleasure-beach' } },
+          { name: 'Pleasure Beach (Bryan)', state: { announcer: 'bryan', stop: 'pleasure-beach' } },
+          { name: 'Starr Gate, terminating (Andy)', state: { stop: 'starr-gate', isTerminus: true } },
+          { name: 'Starr Gate, terminating (Bryan)', state: { announcer: 'bryan', stop: 'starr-gate', isTerminus: true } },
+          { name: 'Fleetwood Ferry, terminating (Andy)', state: { stop: 'fleetwood-ferry', isTerminus: true } },
+          { name: 'Fleetwood Ferry, terminating (Bryan)', state: { announcer: 'bryan', stop: 'fleetwood-ferry', isTerminus: true } },
+        ],
+        options: {
+          announcer: { name: 'Announcer', type: 'select', default: 'andy', options: ANNOUNCER_OPTIONS },
+          stop: { name: 'Stop', type: 'select', default: 'north-pier', options: STOP_OPTIONS },
+          isTerminus: { name: 'Final stop for this service', type: 'boolean', default: false },
+        },
+      },
+    } satisfies CustomAnnouncementTab<IApproachingStopOptions>,
     atStop: {
-      name: 'At a stop (Bryan)',
+      name: 'At stop (Bryan)',
       component: CustomAnnouncementPane,
       defaultState: { stop: 'north-pier', isTerminus: false },
       props: {
         playHandler: this.playAtStop.bind(this),
+        presets: [
+          { name: 'North Pier', state: { stop: 'north-pier' } },
+          { name: 'Tower', state: { stop: 'tower' } },
+          { name: 'Starr Gate (terminating)', state: { stop: 'starr-gate', isTerminus: true } },
+          { name: 'Fleetwood Ferry (terminating)', state: { stop: 'fleetwood-ferry', isTerminus: true } },
+        ],
         options: {
-          stop: { name: 'Stop', type: 'select', default: 'north-pier', options: BRYAN_STOP_OPTIONS },
-          isTerminus: { name: 'Terminates here?', type: 'boolean', default: false },
+          stop: { name: 'This stop', type: 'select', default: 'north-pier', options: BRYAN_STOP_OPTIONS },
+          isTerminus: { name: 'Final stop for this service', type: 'boolean', default: false },
         },
       },
     } satisfies CustomAnnouncementTab<IAtStopOptions>,
     announcements: {
-      name: 'Announcements',
+      name: 'Announcement buttons',
       component: CustomButtonPane,
       props: {
         buttonSections: {
-          'Andy Mitchell': clipButtons(Clips, [
-            'andy.messages.hold-tight-and-press-the-stop-button-if-you-wish-to-exit-the-tram',
-            'andy.messages.mind-the-doors',
-          ]),
-          'Bryan Lindop': clipButtons(Clips, [
-            'bryan.messages.stand-clear-of-the-doors-hold-tight-please',
-            'bryan.messages.sa1',
-            'bryan.messages.sa2',
-            'bryan.messages.sa3',
-          ]),
-          Sounds: [
-            { label: 'Gong', files: ['bryan.messages.gong'] },
-            { label: 'Alarm', files: ['bryan.messages.tf1'] },
-            { label: 'Ring alarm', files: ['bryan.messages.tf2'] },
-            { label: 'Ding', files: ['bryan.messages.tf3'] },
-            { label: 'Rescue call', files: ['bryan.messages.tf4'] },
-            { label: 'Call end', files: ['bryan.messages.tf5'] },
-            { label: 'Line test', files: ['bryan.messages.linetest'] },
-          ],
+          'Doors & safety': labelledButtons({
+            'Mind the doors (Andy)': 'andy.messages.mind-the-doors',
+            'Hold tight, press the stop button to exit (Andy)':
+              'andy.messages.hold-tight-and-press-the-stop-button-if-you-wish-to-exit-the-tram',
+            'Stand clear of the doors, hold tight (Bryan)': 'bryan.messages.stand-clear-of-the-doors-hold-tight-please',
+          }),
+          'End of journey': labelledButtons({
+            'This service terminates here (Bryan)': 'bryan.messages.this-service-terminates-here',
+            'Take your belongings with you (Bryan)': 'bryan.messages.sa1',
+          }),
+          Disruption: labelledButtons({
+            'Not in service (Bryan)': 'bryan.messages.sa2',
+            'Terminating here, unforeseen circumstances (Bryan)': 'bryan.messages.sa3',
+          }),
+          Sounds: labelledButtons({
+            Gong: 'bryan.messages.gong',
+            Ding: 'bryan.messages.tf3',
+            Alarm: 'bryan.messages.tf1',
+            'Ring alarm': 'bryan.messages.tf2',
+            'Rescue call': 'bryan.messages.tf4',
+            'Call end': 'bryan.messages.tf5',
+            'Line test': 'bryan.messages.linetest',
+          }),
         },
       },
     } satisfies CustomButtonTab,

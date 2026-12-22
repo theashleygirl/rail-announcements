@@ -7,7 +7,7 @@ import AnnouncementSystem, {
   CustomAnnouncementTab,
   CustomButtonTab,
 } from '../../AnnouncementSystem'
-import { ClipTable, clipButtons, clipLibraryTab, clipOptions, SENTENCE_GAP } from '../../clipLibrary'
+import { ClipTable, clipLibraryTab, clipOptions, labelledButtons, SENTENCE_GAP } from '../../clipLibrary'
 import ClipsJson from './clips/TyneAndWearMetro.json'
 
 const Clips: ClipTable = ClipsJson
@@ -17,6 +17,7 @@ type Disruption = 'stopped' | 'suspended' | 'delays to' | 'delays from'
 
 interface INextTrainOptions {
   voice: Voice
+  wording: string
   platform: string
   destination: string
   via: string
@@ -28,10 +29,16 @@ interface ITrainDueOptions {
   minutes: string
 }
 
-interface IOnTrainOptions {
+interface IDepartingStationOptions {
   voice: Voice
   station: string
   nextStation: string
+}
+
+interface IApproachingStationOptions {
+  voice: Voice
+  station: string
+  connection: string
 }
 
 interface IDisruptionOptions {
@@ -70,83 +77,139 @@ const VOICE_OPTIONS: { title: string; value: Voice }[] = [
   { title: 'Male', value: 'male' },
 ]
 
+const NEXT_TRAIN_OPTIONS = [
+  { title: 'The next train to arrive on … is for …', value: 'MTS01' },
+  { title: 'The train standing at … is for …', value: 'MTS03' },
+]
+
+/** Later recordings, which only exist in the male voice. */
+const CONNECTION_OPTIONS = [
+  { title: 'None', value: '' },
+  ...['S3_49', 'S3_48', 'S3_62', 'S3_61', 'S3_54', 'S3_59', 'S3_56', 'S3_63'].map(value => ({
+    title: `… ${Clips[`male.${value}`].replace(/^Male: For/, 'for')}`,
+    value,
+  })),
+]
+
 const DISRUPTION_OPTIONS: { title: string; value: Disruption }[] = [
   { title: 'The train service has stopped between …', value: 'stopped' },
-  { title: 'Your service has been temporarily suspended between …', value: 'suspended' },
+  { title: 'Due to …, your Metro service has been temporarily suspended between …', value: 'suspended' },
   { title: 'All trains to … are subject to delays', value: 'delays to' },
   { title: 'All trains from … are subject to delays', value: 'delays from' },
 ]
 
-const GENERAL_CLIPS = [
-  'MCY01',
-  'MCY02',
-  'MCY08',
-  'MCY09',
-  'MCY10',
-  'MCY11',
-  'MCM01',
-  'MCM02',
-  'MCM03',
-  'MAB01',
-  'MAB02',
-  'MAB03',
-  'MDD08',
-  'MDD09',
-  'MEQ01',
-  'MEQ07',
-  'MIF02',
-  'MIF03',
-  'MIF04',
-  'MIF05',
-  'MIF06',
-  'MRI01',
-  'MRI02',
-  'MRI03',
-  'MRI04',
-  'MRI05',
-  'MRI06',
-  'MRI07',
-  'MRI08',
-  'MRI09',
-  'MRI10',
-  'MRI12',
-  'MRI13',
-  'MRI14',
-  'MRI15',
-  'MSE01',
-  'MST02',
-  'MTS12',
-  'MTS16',
-  'MTS25',
-]
+/** What each button says, for the recordings which both voices made. */
+const GENERAL_BUTTONS: Record<string, Record<string, string>> = {
+  Emergency: {
+    'Leave the train immediately': 'MRI02',
+    'Leave the station immediately': 'MRI03',
+    'Leave by the nearest exit': 'MRI04',
+    'Stay on the train': 'MRI05',
+    'Incident in this station': 'MIF02',
+    'Who pressed the emergency alarm?': 'MRI13',
+    'Press the button again to speak to an operator': 'MRI14',
+  },
+  'Safety & security': {
+    'Stand clear of the platform edge': 'MCM01',
+    'Wait behind the yellow line': 'MRI07',
+    'Let passengers off first': 'MRI08',
+    'Do not wait on the concourse': 'MRI09',
+    'Do not leave luggage unattended': 'MRI12',
+    'Crowd control': 'MCM02',
+    'Await further information': 'MCM03',
+  },
+  'Boarding & last trains': {
+    'Board the train immediately': 'MRI01',
+    'Do not board this train': 'MTS12',
+    'Wait for the next train': 'MRI06',
+    'The last train has departed': 'MTS16',
+    'Train service has ended for tonight': 'MTS25',
+    'The station is about to close': 'MST02',
+  },
+  'Delays & information': {
+    'Sorry for the inconvenience': 'MCY02',
+    'Sorry for the delay and disruption': 'MCY09',
+    'More information as soon as possible': 'MIF04',
+    'Updates over the PA and help points': 'MDD09',
+    'Waiting for the emergency services': 'MDD08',
+    'No automated train information': 'MRI15',
+    'Announcements will give train destinations': 'MCY08',
+    'Use other transport': 'MRI10',
+    'Single cars only': 'MIF05',
+    'Reducing to an off-peak service': 'MIF06',
+    'Replacement bus ordered': 'MAB02',
+    'Replacement bus in operation': 'MAB03',
+    'Staff will direct you to the bus': 'MAB01',
+  },
+  Tickets: {
+    'Ticket machines not working': 'MEQ01',
+    'Special season tickets': 'MIF03',
+  },
+  'Greetings & tests': {
+    'Welcome to Metro': 'MCY01',
+    'Thank you': 'MCY11',
+    'Happy and safe journey': 'MSE01',
+    'Test message': 'MCY10',
+    'Testing the fire alarm': 'MEQ07',
+  },
+}
 
-/** Later recordings, which only exist in the male voice. */
-const MALE_ONLY_CLIPS = [
-  'S2_3',
-  'S3_20',
-  'S3_34',
-  'S3_35',
-  'S3_36',
-  'S3_37',
-  'S3_45',
-  'S3_64',
-  'S3_32E',
-  'S3_33E',
-  'S3_48',
-  'S3_49',
-  'S3_54',
-  'S3_56',
-  'S3_59',
-  'S3_61',
-  'S3_62',
-  'S3_63',
-]
+const MALE_TRAIN_BUTTONS = {
+  'Doors closing': 'male.S3_32E',
+  'Stand clear of the doors': 'male.S3_33E',
+  'Mind the gap when alighting': 'male.S3_34',
+  'Mind the gap when boarding': 'male.S3_35',
+  'Mind the gap between the train and the platform, exiting': 'male.S3_36',
+  'Mind the gap between the train and the platform, boarding': 'male.S3_37',
+  'This train terminates here': 'male.S3_20',
+  'Take extra care at level crossings': 'male.S3_45',
+  'Take care using the level crossing': 'male.S3_64',
+  'Test message (alternate)': 'male.S2_3',
+}
 
-function generalButtons(voice: Voice, codes: string[]): CustomAnnouncementButton[] {
-  return clipButtons(
-    Clips,
-    codes.map(code => `${voice}.${code}`).filter(id => id in Clips),
-  ).map(button => ({ ...button, label: button.label.replace(/^(Female|Male): /, '') }))
+/** Announcements which were read out live, and recorded. */
+const LIVE_BUTTONS = {
+  'Essential maintenance, limited trains': 'female.PUS01',
+  'Overhead line fault at Pelaw': 'female.PUS02',
+  'Incidents at Whitley Bay and Pelaw': 'female.PUS07',
+  'Incidents at Whitley Bay and Pelaw, further information': 'female.PUS08',
+  'Staff message': 'female.PUS12',
+  'January weekend closures': 'female.PUS13',
+  'January weekend closures (alternate)': 'female.PUS14',
+  'Fly to Stavanger advert': 'female.PUS15',
+  'Monument lift out of service': 'female.PUS16',
+  'Wet paint at Benton': 'female.PUS17',
+  'Suspended, Jarrow to South Shields': 'female.PUS18',
+  'Suspended, Hebburn to South Shields': 'female.PUS19',
+  'Suspended, Gateshead Stadium to South Shields': 'female.PUS20',
+  'Service resumed, severe delays': 'female.PUS21',
+  'Suspended, South Gosforth to Haymarket': 'female.PUS22',
+  'Resumed, South Gosforth to Haymarket': 'female.PUS23',
+  'Speed restriction at West Jesmond': 'female.PUS24',
+  "All trains from platform 1 at St Peter's": 'female.PUS25',
+  'Single carriages only this Sunday': 'female.PUS26',
+  'Suspended, Airport to Kingston Park': 'female.PUS27',
+  'All trains from platform 2 at Kingston Park': 'female.PUS28',
+  'Suspended, Airport to Kingston Park (alternate)': 'female.PUS29',
+  'Suspended, St James to North Shields': 'female.PUS32',
+  'No service, Benton to Monkseaton': 'female.PUS33',
+  'No service, Benton to Tynemouth': 'female.PUS34',
+}
+
+/** A section for each voice, leaving out anything that voice didn't record. */
+function generalSections(voice: Voice): Record<string, CustomAnnouncementButton[]> {
+  return Object.fromEntries(
+    Object.entries(GENERAL_BUTTONS).map(([section, buttons]) => [
+      `${section} (${voice})`,
+      labelledButtons(
+        Object.fromEntries(
+          Object.entries(buttons)
+            .map(([label, code]) => [label, `${voice}.${code}`])
+            .filter(([, id]) => id in Clips),
+        ),
+      ),
+    ]),
+  )
 }
 
 /** "Passengers are reminded that … is not permitted within metro premises", for everything recorded to go in the gap. */
@@ -186,10 +249,12 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
     await this.playAudioFiles(voiced, download)
   }
 
-  private async playNextTrain({ voice, platform, destination, via }: INextTrainOptions, download: boolean = false): Promise<void> {
+  private async playNextTrain(options: INextTrainOptions, download: boolean = false): Promise<void> {
+    const { voice, wording, platform, destination, via } = options
+
     await this.playInVoice(
       voice,
-      ['MTS01_1', `${platform}_N`, 'MTS01_2', ...(via ? [`${destination}_N`, 'MTS01_3', `${via}_E`] : [`${destination}_E`])],
+      [`${wording}_1`, `${platform}_N`, `${wording}_2`, ...(via ? [`${destination}_N`, 'MTS01_3', `${via}_E`] : [`${destination}_E`])],
       download,
     )
   }
@@ -198,12 +263,21 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
     await this.playInVoice(voice, ['MTS28_1', `${destination}_N`, 'MTS28_2', `${minutes}_N`, 'MTS28_3'], download)
   }
 
-  private async playOnTrain({ voice, station, nextStation }: IOnTrainOptions, download: boolean = false): Promise<void> {
+  private async playDepartingStation(options: IDepartingStationOptions, download: boolean = false): Promise<void> {
+    const { voice, station, nextStation } = options
+
     await this.playInVoice(
       voice,
       ['MTS26_1', `${station}_E`, { id: 'MTS26_2', opts: { delayStart: SENTENCE_GAP } }, `${nextStation}_E`],
       download,
     )
+  }
+
+  private async playApproachingStation(options: IApproachingStationOptions, download: boolean = false): Promise<void> {
+    const { voice, station, connection } = options
+    const hasConnection = voice === 'male' && connection
+
+    await this.playInVoice(voice, ['MTS26_2', ...(hasConnection ? [`${station}_N`, connection] : [`${station}_E`])], download)
   }
 
   private async playDisruption(options: IDisruptionOptions, download: boolean = false): Promise<void> {
@@ -227,18 +301,21 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
     nextTrain: {
       name: 'Next train',
       component: CustomAnnouncementPane,
-      defaultState: { voice: 'female', platform: 'PHNO01', destination: 'PHSN26', via: '' },
+      defaultState: { voice: 'female', wording: 'MTS01', platform: 'PHNO01', destination: 'PHSN26', via: '' },
       props: {
         playHandler: this.playNextTrain.bind(this),
         presets: [
-          { name: 'South Shields, platform 1', state: { platform: 'PHNO01', destination: 'PHSN26' } },
-          { name: 'St James via the coast, platform 2', state: { platform: 'PHNO02', destination: 'PHSN27', via: 'PHSN01' } },
-          { name: 'Airport, platform 2 (male)', state: { voice: 'male', platform: 'PHNO02', destination: 'PHSN02' } },
+          { name: 'Platform 1, for South Shields', state: { destination: 'PHSN26' } },
+          { name: 'Platform 1, for South Hylton', state: { destination: 'PHSN59' } },
+          { name: 'Platform 2, for Airport', state: { platform: 'PHNO02', destination: 'PHSN02' } },
+          { name: 'Platform 2, for St James via the Coast', state: { platform: 'PHNO02', destination: 'PHSN27', via: 'PHSN01' } },
+          { name: 'Standing at platform 1, for South Shields', state: { wording: 'MTS03', destination: 'PHSN26' } },
         ],
         options: {
           voice: { name: 'Voice', type: 'select', default: 'female', options: VOICE_OPTIONS },
+          wording: { name: 'Train wording', type: 'select', default: 'MTS01', options: NEXT_TRAIN_OPTIONS },
           platform: { name: 'Platform', type: 'select', default: 'PHNO01', options: PLATFORM_OPTIONS },
-          destination: { name: 'Destination', type: 'select', default: 'PHSN26', options: STATION_OPTIONS },
+          destination: { name: 'Terminates at', type: 'select', default: 'PHSN26', options: STATION_OPTIONS },
           via: { name: 'Via', type: 'select', default: '', options: [{ title: 'None', value: '' }, ...STATION_OPTIONS] },
         },
       },
@@ -249,32 +326,80 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
       defaultState: { voice: 'female', destination: 'PHSN02', minutes: 'PHNM05' },
       props: {
         playHandler: this.playTrainDue.bind(this),
+        presets: [
+          { name: 'Airport in 5 minutes', state: { destination: 'PHSN02', minutes: 'PHNM05' } },
+          { name: 'South Shields in 3 minutes', state: { destination: 'PHSN26', minutes: 'PHNM03' } },
+          { name: 'South Hylton in 10 minutes', state: { destination: 'PHSN59', minutes: 'PHNM10' } },
+        ],
         options: {
           voice: { name: 'Voice', type: 'select', default: 'female', options: VOICE_OPTIONS },
-          destination: { name: 'Destination', type: 'select', default: 'PHSN02', options: STATION_OPTIONS },
-          minutes: { name: 'Minutes', type: 'select', default: 'PHNM05', options: MINUTE_OPTIONS },
+          destination: { name: 'Terminates at', type: 'select', default: 'PHSN02', options: STATION_OPTIONS },
+          minutes: { name: 'Minutes until it arrives', type: 'select', default: 'PHNM05', options: MINUTE_OPTIONS },
         },
       },
     } satisfies CustomAnnouncementTab<ITrainDueOptions>,
-    onTrain: {
-      name: 'On the train',
+    departingStation: {
+      name: 'Departing station',
       component: CustomAnnouncementPane,
       defaultState: { voice: 'female', station: 'PHSN14', nextStation: 'PHSN13' },
       props: {
-        playHandler: this.playOnTrain.bind(this),
+        playHandler: this.playDepartingStation.bind(this),
+        presets: [
+          { name: 'Monument, for Airport', state: { station: 'PHSN14', nextStation: 'PHSN13' } },
+          { name: 'Monument, for South Shields', state: { station: 'PHSN14', nextStation: 'PHSN15' } },
+          { name: 'Airport, for South Hylton', state: { station: 'PHSN02', nextStation: 'PHSN03' } },
+          { name: 'South Shields, for St James', state: { station: 'PHSN26', nextStation: 'PHSN25' } },
+          { name: 'Sunderland, for South Hylton', state: { station: 'PHSN54', nextStation: 'PHSN55' } },
+        ],
         options: {
           voice: { name: 'Voice', type: 'select', default: 'female', options: VOICE_OPTIONS },
-          station: { name: 'This is', type: 'select', default: 'PHSN14', options: STATION_OPTIONS },
-          nextStation: { name: 'The next station is', type: 'select', default: 'PHSN13', options: STATION_OPTIONS },
+          station: { name: 'This station', type: 'select', default: 'PHSN14', options: STATION_OPTIONS },
+          nextStation: { name: 'Next station', type: 'select', default: 'PHSN13', options: STATION_OPTIONS },
         },
       },
-    } satisfies CustomAnnouncementTab<IOnTrainOptions>,
+    } satisfies CustomAnnouncementTab<IDepartingStationOptions>,
+    approachingStation: {
+      name: 'Approaching station',
+      component: CustomAnnouncementPane,
+      defaultState: { voice: 'female', station: 'PHSN14', connection: '' },
+      props: {
+        playHandler: this.playApproachingStation.bind(this),
+        presets: [
+          { name: 'Monument', state: { station: 'PHSN14' } },
+          { name: 'Monument, for the city centre (male)', state: { voice: 'male', station: 'PHSN14', connection: 'S3_49' } },
+          { name: 'Haymarket, for city centre shops (male)', state: { voice: 'male', station: 'PHSN13', connection: 'S3_62' } },
+          { name: 'Sunderland, for the city centre (male)', state: { voice: 'male', station: 'PHSN54', connection: 'S3_54' } },
+          { name: "St Peter's, for the National Glass Centre (male)", state: { voice: 'male', station: 'PHSN53', connection: 'S3_59' } },
+          { name: 'South Shields', state: { station: 'PHSN26' } },
+        ],
+        options: {
+          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICE_OPTIONS },
+          station: { name: 'Station', type: 'select', default: 'PHSN14', options: STATION_OPTIONS },
+          connection: {
+            name: 'Connections',
+            type: 'select',
+            default: '',
+            options: CONNECTION_OPTIONS,
+            onlyShowWhen: state => state.voice === 'male',
+          },
+        },
+      },
+    } satisfies CustomAnnouncementTab<IApproachingStationOptions>,
     disruption: {
-      name: 'Disruption',
+      name: 'Delays & disruption',
       component: CustomAnnouncementPane,
       defaultState: { voice: 'female', disruption: 'stopped', from: 'PHSN20', to: 'PHSN26', reason: 'PHIN02', apologise: true },
       props: {
         playHandler: this.playDisruption.bind(this),
+        presets: [
+          { name: 'Stopped, Pelaw to South Shields, signalling', state: { disruption: 'stopped' } },
+          {
+            name: 'Suspended, South Gosforth to Airport, overhead lines',
+            state: { disruption: 'suspended', from: 'PHSN09', to: 'PHSN02', reason: 'PHIN14' },
+          },
+          { name: 'Delays to South Hylton, Network Rail', state: { disruption: 'delays to', to: 'PHSN59', reason: 'PHIN13' } },
+          { name: 'Delays from St James, technical fault', state: { disruption: 'delays from', from: 'PHSN27', reason: 'PHIN01' } },
+        ],
         options: {
           voice: { name: 'Voice', type: 'select', default: 'female', options: VOICE_OPTIONS },
           disruption: { name: 'Announcement', type: 'select', default: 'stopped', options: DISRUPTION_OPTIONS },
@@ -293,7 +418,7 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
             onlyShowWhen: state => state.disruption !== 'delays from',
           },
           reason: { name: 'Reason', type: 'select', default: 'PHIN02', options: REASON_OPTIONS },
-          apologise: { name: 'Apologise?', type: 'boolean', default: true },
+          apologise: { name: 'Apologise for the disruption', type: 'boolean', default: true },
         },
       },
     } satisfies CustomAnnouncementTab<IDisruptionOptions>,
@@ -306,31 +431,32 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
         options: {
           voice: { name: 'Voice', type: 'select', default: 'female', options: VOICE_OPTIONS },
           route: { name: 'Bus number', type: 'select', default: 'PHBN01', options: BUS_OPTIONS },
-          from: { name: 'Between', type: 'select', default: 'PHSN14', options: STATION_OPTIONS },
-          to: { name: 'And', type: 'select', default: 'PHSN37', options: STATION_OPTIONS },
+          from: { name: 'From', type: 'select', default: 'PHSN14', options: STATION_OPTIONS },
+          to: { name: 'To', type: 'select', default: 'PHSN37', options: STATION_OPTIONS },
         },
       },
     } satisfies CustomAnnouncementTab<IReplacementBusOptions>,
     announcements: {
-      name: 'Announcements',
+      name: 'Announcement buttons',
       component: CustomButtonPane,
       props: {
         buttonSections: {
-          'General (female)': generalButtons('female', GENERAL_CLIPS),
-          'General (male)': generalButtons('male', [...GENERAL_CLIPS, ...MALE_ONLY_CLIPS]),
+          ...generalSections('female'),
           'Not permitted on Metro (female)': ruleButtons('female'),
+          ...generalSections('male'),
           'Not permitted on Metro (male)': ruleButtons('male'),
+          'On the train (male)': labelledButtons(MALE_TRAIN_BUTTONS),
+          'Live messages (female)': labelledButtons(LIVE_BUTTONS),
         },
       },
     } satisfies CustomButtonTab,
     ticketMachine: {
-      name: 'Ticket machine',
+      name: 'Ticket machine buttons',
       component: CustomButtonPane,
       props: {
-        buttons: clipButtons(
-          Clips,
-          Object.keys(Clips).filter(id => id.startsWith('tvm.')),
-        ).map(button => ({ ...button, label: button.label.replace('Ticket machine: ', '') })),
+        buttons: Object.keys(Clips)
+          .filter(id => id.startsWith('tvm.'))
+          .map(id => ({ label: Clips[id].replace('Ticket machine: ', ''), files: [id] })),
       },
     } satisfies CustomButtonTab,
     library: clipLibraryTab(this, Clips),

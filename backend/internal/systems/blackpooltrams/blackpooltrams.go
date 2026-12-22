@@ -52,9 +52,10 @@ func New() (*System, error) {
 	s := &System{bryanStops: shared.Set(data.BryanStops)}
 	var err error
 	s.Recorded, err = shared.NewRecorded(instanceData, buttonData, map[string]shared.TabFunc{
-		"nextStop":    shared.Tab(s.nextStop),
-		"destination": shared.Tab(s.destination),
-		"atStop":      shared.Tab(atStop),
+		"startOfJourney":  shared.Tab(s.startOfJourney),
+		"departingStop":   shared.Tab(s.departingStop),
+		"approachingStop": shared.Tab(s.approachingStop),
+		"atStop":          shared.Tab(atStop),
 	})
 	return s, err
 }
@@ -72,13 +73,57 @@ func (s *System) wordingFor(announcer, stop string) (wording, error) {
 	return words, nil
 }
 
-type nextStopOptions struct {
+type startOfJourneyOptions struct {
+	Announcer   string `json:"announcer"`
+	Destination string `json:"destination"`
+	DoorWarning bool   `json:"doorWarning"`
+}
+
+func (s *System) startOfJourney(o startOfJourneyOptions) ([]plan.Clip, error) {
+	words, err := s.wordingFor(o.Announcer, o.Destination)
+	if err != nil {
+		return nil, err
+	}
+	clips := plan.IDs(words.destination, o.Announcer+".stops."+o.Destination)
+	if o.DoorWarning {
+		clips = append(clips, shared.Sentence(words.doors))
+	}
+	return clips, nil
+}
+
+type departingStopOptions struct {
+	Announcer   string `json:"announcer"`
+	DoorWarning bool   `json:"doorWarning"`
+	Destination string `json:"destination"`
+	NextStop    string `json:"nextStop"`
+}
+
+func (s *System) departingStop(o departingStopOptions) ([]plan.Clip, error) {
+	words, err := s.wordingFor(o.Announcer, o.Destination)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.wordingFor(o.Announcer, o.NextStop); err != nil {
+		return nil, err
+	}
+	clips := plan.IDs(words.destination)
+	if o.DoorWarning {
+		clips = []plan.Clip{{ID: words.doors}, shared.Sentence(words.destination)}
+	}
+	return append(clips,
+		plan.Clip{ID: o.Announcer + ".stops." + o.Destination},
+		shared.Sentence(words.nextStop),
+		plan.Clip{ID: o.Announcer + ".stops." + o.NextStop},
+	), nil
+}
+
+type approachingStopOptions struct {
 	Announcer  string `json:"announcer"`
 	Stop       string `json:"stop"`
 	IsTerminus bool   `json:"isTerminus"`
 }
 
-func (s *System) nextStop(o nextStopOptions) ([]plan.Clip, error) {
+func (s *System) approachingStop(o approachingStopOptions) ([]plan.Clip, error) {
 	words, err := s.wordingFor(o.Announcer, o.Stop)
 	if err != nil {
 		return nil, err
@@ -88,19 +133,6 @@ func (s *System) nextStop(o nextStopOptions) ([]plan.Clip, error) {
 		clips = append(clips, plan.Clip{ID: words.terminus})
 	}
 	return clips, nil
-}
-
-type destinationOptions struct {
-	Announcer   string `json:"announcer"`
-	Destination string `json:"destination"`
-}
-
-func (s *System) destination(o destinationOptions) ([]plan.Clip, error) {
-	words, err := s.wordingFor(o.Announcer, o.Destination)
-	if err != nil {
-		return nil, err
-	}
-	return append(plan.IDs(words.destination, o.Announcer+".stops."+o.Destination), shared.Sentence(words.doors)), nil
 }
 
 type atStopOptions struct {

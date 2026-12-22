@@ -39,9 +39,11 @@ func New() (*System, error) {
 	s := &System{stations: data.Stations}
 	var err error
 	s.Recorded, err = shared.NewRecorded(instanceData, buttonData, map[string]shared.TabFunc{
-		"startOfJourney": shared.Tab(s.startOfJourney),
-		"station":        shared.Tab(s.station),
-		"disruption":     shared.Tab(s.disruption),
+		"startOfJourney":     shared.Tab(s.startOfJourney),
+		"departingStation":   shared.Tab(s.departingStation),
+		"approachingStation": shared.Tab(s.approachingStation),
+		"atStation":          shared.Tab(s.atStation),
+		"disruption":         shared.Tab(s.disruption),
 	})
 	return s, err
 }
@@ -85,7 +87,27 @@ func (s *System) startOfJourney(o startOfJourneyOptions) ([]plan.Clip, error) {
 	return append(clips, plan.Pluralise(stops, plan.PluraliseOptions{AndID: "3077"})...), nil
 }
 
-type stationOptions struct {
+type departingStationOptions struct {
+	Wording         string `json:"wording"`
+	TerminatesAt    string `json:"terminatesAt"`
+	NextStopWording string `json:"nextStopWording"`
+	NextStation     string `json:"nextStation"`
+}
+
+func (s *System) departingStation(o departingStationOptions) ([]plan.Clip, error) {
+	terminus, err := s.clipsFor(o.TerminatesAt)
+	if err != nil {
+		return nil, err
+	}
+	next, err := s.clipsFor(o.NextStation)
+	if err != nil {
+		return nil, err
+	}
+	clips := plan.IDs(o.Wording, terminus.End)
+	return append(clips, shared.Sentence(o.NextStopWording), plan.Clip{ID: next.End}), nil
+}
+
+type approachingStationOptions struct {
 	Wording    string `json:"wording"`
 	Station    string `json:"station"`
 	IsTerminus bool   `json:"isTerminus"`
@@ -93,7 +115,7 @@ type stationOptions struct {
 	Care       string `json:"care"`
 }
 
-func (s *System) station(o stationOptions) ([]plan.Clip, error) {
+func (s *System) approachingStation(o approachingStationOptions) ([]plan.Clip, error) {
 	station, err := s.clipsFor(o.Station)
 	if err != nil {
 		return nil, err
@@ -103,11 +125,8 @@ func (s *System) station(o stationOptions) ([]plan.Clip, error) {
 		// "… where this service terminates"
 		clips = plan.IDs(o.Wording, station.Mid, "3018")
 	}
-	for _, extra := range []string{o.Doors, o.Care} {
-		if extra != "" {
-			clips = append(clips, shared.Sentence(extra))
-		}
-	}
+	clips = append(clips, shared.OptionalSentence(o.Doors)...)
+	clips = append(clips, shared.OptionalSentence(o.Care)...)
 	// "If you're leaving the train, take a moment to check…"
 	clips = append(clips, shared.Sentence("3056"))
 	if o.IsTerminus {
@@ -117,17 +136,41 @@ func (s *System) station(o stationOptions) ([]plan.Clip, error) {
 	return clips, nil
 }
 
+type atStationOptions struct {
+	Station      string `json:"station"`
+	IsTerminus   bool   `json:"isTerminus"`
+	Wording      string `json:"wording"`
+	TerminatesAt string `json:"terminatesAt"`
+}
+
+func (s *System) atStation(o atStationOptions) ([]plan.Clip, error) {
+	station, err := s.clipsFor(o.Station)
+	if err != nil {
+		return nil, err
+	}
+	if o.IsTerminus {
+		// "This is … where this service terminates", then belongings and thanks.
+		return append(plan.IDs("3019", station.Mid, "3018"), shared.Sentence("3056"), shared.Sentence("3061")), nil
+	}
+	terminus, err := s.clipsFor(o.TerminatesAt)
+	if err != nil {
+		return nil, err
+	}
+	return append(plan.IDs("3019", station.End), shared.Sentence(o.Wording), plan.Clip{ID: terminus.End}), nil
+}
+
 type disruptionOptions struct {
-	Disruption string `json:"disruption"`
-	Station    string `json:"station"`
-	Reason     string `json:"reason"`
+	Disruption   string `json:"disruption"`
+	Compensation string `json:"compensation"`
+	Station      string `json:"station"`
+	Reason       string `json:"reason"`
 }
 
 func (s *System) disruption(o disruptionOptions) ([]plan.Clip, error) {
 	reason := plan.Clip{ID: o.Reason}
 	if o.Disruption == "delayed" {
 		// "We are sorry that your journey has been delayed…", "The delay was due to …"
-		return []plan.Clip{{ID: "4189"}, shared.Sentence("4090"), reason}, nil
+		return []plan.Clip{{ID: o.Compensation}, shared.Sentence("4090"), reason}, nil
 	}
 	station, err := s.clipsFor(o.Station)
 	if err != nil {
