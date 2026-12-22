@@ -99,8 +99,11 @@ const DISRUPTION_OPTIONS: { title: string; value: Disruption }[] = [
   { title: 'All trains from … are subject to delays', value: 'delays from' },
 ]
 
+/** Stops after "Welcome to", so the male voice can't say its button. */
+const CUT_SHORT = 'male.MCY01'
+
 /** What each button says, for the recordings which both voices made. */
-const GENERAL_BUTTONS: Record<string, Record<string, string>> = {
+const GENERAL_BUTTONS: Record<string, Record<string, string | string[]>> = {
   Emergency: {
     'Leave the train immediately': 'MRI02',
     'Leave the station immediately': 'MRI03',
@@ -149,7 +152,9 @@ const GENERAL_BUTTONS: Record<string, Record<string, string>> = {
   'Greetings & tests': {
     'Welcome to Metro': 'MCY01',
     'Thank you': 'MCY11',
-    'Happy and safe journey': 'MSE01',
+    'Happy Easter': ['MSE01', 'PHHO01_E'],
+    'Happy Christmas': ['MSE01', 'PHHO02_E'],
+    'Happy New Year': ['MSE01', 'PHHO04_E'],
     'Test message': 'MCY10',
     'Testing the fire alarm': 'MEQ07',
   },
@@ -202,7 +207,9 @@ const GENERAL_SECTIONS: Record<string, CustomAnnouncementButton[]> = Object.from
   Object.entries(GENERAL_BUTTONS).map(([section, buttons]) => [
     section,
     Object.entries(buttons).flatMap(([label, code]) =>
-      VOICES.map(({ value: voice }) => ({ label, voice, files: [`${voice}.${code}`] })).filter(({ files: [id] }) => id in Clips),
+      VOICES.map(({ value: voice }) => ({ label, voice, files: [code].flat().map(id => `${voice}.${id}`) })).filter(({ files }) =>
+        files.every(id => id in Clips && id !== CUT_SHORT),
+      ),
     ),
   ]),
 )
