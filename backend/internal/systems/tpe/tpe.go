@@ -159,7 +159,12 @@ func (s *System) atStation(o atStationOptions) ([]plan.Clip, error) {
 	return append(plan.IDs("3019", station.End), shared.Sentence(o.Wording), plan.Clip{ID: terminus.End}), nil
 }
 
+// delayClips start each voice's own set of delays. The options hold the rest of
+// the clip's number, which is the same for both.
+var delayClips = map[string]string{"neil": "41", "caroline": "40"}
+
 type disruptionOptions struct {
+	Voice        string `json:"voice"`
 	Disruption   string `json:"disruption"`
 	Compensation string `json:"compensation"`
 	Station      string `json:"station"`
@@ -167,15 +172,19 @@ type disruptionOptions struct {
 }
 
 func (s *System) disruption(o disruptionOptions) ([]plan.Clip, error) {
-	reason := plan.Clip{ID: o.Reason}
+	delay, ok := delayClips[o.Voice]
+	if !ok {
+		return nil, fmt.Errorf("unknown voice %q", o.Voice)
+	}
+	reason := plan.Clip{ID: delay + o.Reason}
 	if o.Disruption == "delayed" {
 		// "We are sorry that your journey has been delayed…", "The delay was due to …"
-		return []plan.Clip{{ID: o.Compensation}, shared.Sentence("4090"), reason}, nil
+		return []plan.Clip{{ID: delay + o.Compensation}, shared.Sentence(delay + "90"), reason}, nil
 	}
 	station, err := s.clipsFor(o.Station)
 	if err != nil {
 		return nil, err
 	}
 	// "This service will now terminate at …", "This was due to …"
-	return []plan.Clip{{ID: "3107"}, {ID: station.End}, shared.Sentence("4091"), reason}, nil
+	return []plan.Clip{{ID: "3107"}, {ID: station.End}, shared.Sentence(delay + "91"), reason}, nil
 }

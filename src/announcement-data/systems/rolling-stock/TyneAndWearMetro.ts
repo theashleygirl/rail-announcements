@@ -72,7 +72,7 @@ const PLATFORM_OPTIONS = phraseOptions('PHNO')
 const BUS_OPTIONS = ['900', '901', '902', '903', '904'].map((title, index) => ({ title, value: `PHBN0${index + 1}` }))
 const MINUTE_OPTIONS = phraseOptions('PHNM').filter(option => Number(option.value.slice(4)) > 1 && Number(option.value.slice(4)) <= 60)
 
-const VOICE_OPTIONS: { title: string; value: Voice }[] = [
+const VOICES: { title: string; value: Voice }[] = [
   { title: 'Female', value: 'female' },
   { title: 'Male', value: 'male' },
 ]
@@ -88,6 +88,7 @@ const CONNECTION_OPTIONS = [
   ...['S3_49', 'S3_48', 'S3_62', 'S3_61', 'S3_54', 'S3_59', 'S3_56', 'S3_63'].map(value => ({
     title: `… ${Clips[`male.${value}`].replace(/^Male: For/, 'for')}`,
     value,
+    voice: 'male',
   })),
 ]
 
@@ -196,21 +197,17 @@ const LIVE_BUTTONS = {
   'No service, Benton to Tynemouth': 'female.PUS34',
 }
 
-/** A section for each voice, leaving out anything that voice didn't record. */
-function generalSections(voice: Voice): Record<string, CustomAnnouncementButton[]> {
-  return Object.fromEntries(
-    Object.entries(GENERAL_BUTTONS).map(([section, buttons]) => [
-      `${section} (${voice})`,
-      labelledButtons(
-        Object.fromEntries(
-          Object.entries(buttons)
-            .map(([label, code]) => [label, `${voice}.${code}`])
-            .filter(([, id]) => id in Clips),
-        ),
-      ),
-    ]),
-  )
-}
+/** Each section in both voices, leaving out anything a voice didn't record. */
+const GENERAL_SECTIONS: Record<string, CustomAnnouncementButton[]> = Object.fromEntries(
+  Object.entries(GENERAL_BUTTONS).map(([section, buttons]) => [
+    section,
+    VOICES.flatMap(({ value: voice }) =>
+      Object.entries(buttons)
+        .map(([label, code]) => ({ label, voice, files: [`${voice}.${code}`] }))
+        .filter(({ files: [id] }) => id in Clips),
+    ),
+  ]),
+)
 
 /** "Passengers are reminded that … is not permitted within metro premises", for everything recorded to go in the gap. */
 function ruleButtons(voice: Voice): CustomAnnouncementButton[] {
@@ -222,6 +219,7 @@ function ruleButtons(voice: Voice): CustomAnnouncementButton[] {
       .filter(id => id.startsWith(`${voice}.${things}`) && id.endsWith('_N'))
       .map(id => ({
         label: Clips[id].replace(/^(Female|Male): /, ''),
+        voice,
         // Alcohol was recorded with the vehicles, which "are" not permitted.
         files: id.includes('PHPE05') ? [`${voice}.MST05_1`, id, `${voice}.MST05_2`] : [`${voice}.${rule}_1`, id, `${voice}.${rule}_2`],
       })),
@@ -235,6 +233,7 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
   readonly SYSTEM_TYPE = 'station'
   readonly DESCRIPTION = 'Generate Tyne and Wear Metro station, on-train and ticket machine announcements using real audio recordings.'
 
+  readonly voices = VOICES
   readonly ClipIds: string[] = Object.keys(Clips)
 
   /** Plays the announcement in one voice, unless that voice never recorded part of it. */
@@ -275,9 +274,8 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
 
   private async playApproachingStation(options: IApproachingStationOptions, download: boolean = false): Promise<void> {
     const { voice, station, connection } = options
-    const hasConnection = voice === 'male' && connection
 
-    await this.playInVoice(voice, ['MTS26_2', ...(hasConnection ? [`${station}_N`, connection] : [`${station}_E`])], download)
+    await this.playInVoice(voice, ['MTS26_2', ...(connection ? [`${station}_N`, connection] : [`${station}_E`])], download)
   }
 
   private async playDisruption(options: IDisruptionOptions, download: boolean = false): Promise<void> {
@@ -312,7 +310,7 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
           { name: 'Standing at platform 1, for South Shields', state: { wording: 'MTS03', destination: 'PHSN26' } },
         ],
         options: {
-          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICE_OPTIONS },
+          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICES },
           wording: { name: 'Train wording', type: 'select', default: 'MTS01', options: NEXT_TRAIN_OPTIONS },
           platform: { name: 'Platform', type: 'select', default: 'PHNO01', options: PLATFORM_OPTIONS },
           destination: { name: 'Terminates at', type: 'select', default: 'PHSN26', options: STATION_OPTIONS },
@@ -332,7 +330,7 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
           { name: 'South Hylton in 10 minutes', state: { destination: 'PHSN59', minutes: 'PHNM10' } },
         ],
         options: {
-          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICE_OPTIONS },
+          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICES },
           destination: { name: 'Terminates at', type: 'select', default: 'PHSN02', options: STATION_OPTIONS },
           minutes: { name: 'Minutes until it arrives', type: 'select', default: 'PHNM05', options: MINUTE_OPTIONS },
         },
@@ -352,7 +350,7 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
           { name: 'Sunderland, for South Hylton', state: { station: 'PHSN54', nextStation: 'PHSN55' } },
         ],
         options: {
-          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICE_OPTIONS },
+          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICES },
           station: { name: 'This station', type: 'select', default: 'PHSN14', options: STATION_OPTIONS },
           nextStation: { name: 'Next station', type: 'select', default: 'PHSN13', options: STATION_OPTIONS },
         },
@@ -366,14 +364,14 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
         playHandler: this.playApproachingStation.bind(this),
         presets: [
           { name: 'Monument', state: { station: 'PHSN14' } },
-          { name: 'Monument, for the city centre (male)', state: { voice: 'male', station: 'PHSN14', connection: 'S3_49' } },
-          { name: 'Haymarket, for city centre shops (male)', state: { voice: 'male', station: 'PHSN13', connection: 'S3_62' } },
-          { name: 'Sunderland, for the city centre (male)', state: { voice: 'male', station: 'PHSN54', connection: 'S3_54' } },
+          { name: 'Monument, for the city centre', voice: 'male', state: { station: 'PHSN14', connection: 'S3_49' } },
+          { name: 'Haymarket, for city centre shops', voice: 'male', state: { station: 'PHSN13', connection: 'S3_62' } },
+          { name: 'Sunderland, for the city centre', voice: 'male', state: { station: 'PHSN54', connection: 'S3_54' } },
           { name: "St Peter's, for the National Glass Centre (male)", state: { voice: 'male', station: 'PHSN53', connection: 'S3_59' } },
           { name: 'South Shields', state: { station: 'PHSN26' } },
         ],
         options: {
-          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICE_OPTIONS },
+          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICES },
           station: { name: 'Station', type: 'select', default: 'PHSN14', options: STATION_OPTIONS },
           connection: {
             name: 'Connections',
@@ -401,7 +399,7 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
           { name: 'Delays from St James, technical fault', state: { disruption: 'delays from', from: 'PHSN27', reason: 'PHIN01' } },
         ],
         options: {
-          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICE_OPTIONS },
+          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICES },
           disruption: { name: 'Announcement', type: 'select', default: 'stopped', options: DISRUPTION_OPTIONS },
           from: {
             name: 'From',
@@ -429,7 +427,7 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
       props: {
         playHandler: this.playReplacementBus.bind(this),
         options: {
-          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICE_OPTIONS },
+          voice: { name: 'Voice', type: 'select', default: 'female', options: VOICES },
           route: { name: 'Bus number', type: 'select', default: 'PHBN01', options: BUS_OPTIONS },
           from: { name: 'From', type: 'select', default: 'PHSN14', options: STATION_OPTIONS },
           to: { name: 'To', type: 'select', default: 'PHSN37', options: STATION_OPTIONS },
@@ -441,12 +439,10 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
       component: CustomButtonPane,
       props: {
         buttonSections: {
-          ...generalSections('female'),
-          'Not permitted on Metro (female)': ruleButtons('female'),
-          ...generalSections('male'),
-          'Not permitted on Metro (male)': ruleButtons('male'),
-          'On the train (male)': labelledButtons(MALE_TRAIN_BUTTONS),
-          'Live messages (female)': labelledButtons(LIVE_BUTTONS),
+          ...GENERAL_SECTIONS,
+          'Not permitted on Metro': [...ruleButtons('female'), ...ruleButtons('male')],
+          'On the train': labelledButtons(MALE_TRAIN_BUTTONS, 'male'),
+          'Live messages': labelledButtons(LIVE_BUTTONS, 'female'),
         },
       },
     } satisfies CustomButtonTab,
@@ -459,6 +455,6 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
           .map(id => ({ label: Clips[id].replace('Ticket machine: ', ''), files: [id] })),
       },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips),
+    library: clipLibraryTab(this, Clips, id => VOICES.find(({ value }) => id.startsWith(`${value}.`))?.value),
   }
 }

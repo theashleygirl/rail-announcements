@@ -62,29 +62,29 @@ func New() (*System, error) {
 
 // wordingFor refuses a stop the announcer didn't record, with the message the
 // website alerts.
-func (s *System) wordingFor(announcer, stop string) (wording, error) {
-	words, ok := wordings[announcer]
+func (s *System) wordingFor(voice, stop string) (wording, error) {
+	words, ok := wordings[voice]
 	if !ok {
-		return wording{}, fmt.Errorf("unknown announcer %q", announcer)
+		return wording{}, fmt.Errorf("unknown voice %q", voice)
 	}
-	if announcer == "bryan" && !s.bryanStops[stop] {
+	if voice == "bryan" && !s.bryanStops[stop] {
 		return wording{}, errors.New("Bryan Lindop didn't record this stop. Choose Andy Mitchell to hear it.")
 	}
 	return words, nil
 }
 
 type startOfJourneyOptions struct {
-	Announcer   string `json:"announcer"`
+	Voice       string `json:"voice"`
 	Destination string `json:"destination"`
 	DoorWarning bool   `json:"doorWarning"`
 }
 
 func (s *System) startOfJourney(o startOfJourneyOptions) ([]plan.Clip, error) {
-	words, err := s.wordingFor(o.Announcer, o.Destination)
+	words, err := s.wordingFor(o.Voice, o.Destination)
 	if err != nil {
 		return nil, err
 	}
-	clips := plan.IDs(words.destination, o.Announcer+".stops."+o.Destination)
+	clips := plan.IDs(words.destination, o.Voice+".stops."+o.Destination)
 	if o.DoorWarning {
 		clips = append(clips, shared.Sentence(words.doors))
 	}
@@ -92,18 +92,18 @@ func (s *System) startOfJourney(o startOfJourneyOptions) ([]plan.Clip, error) {
 }
 
 type departingStopOptions struct {
-	Announcer   string `json:"announcer"`
+	Voice       string `json:"voice"`
 	DoorWarning bool   `json:"doorWarning"`
 	Destination string `json:"destination"`
 	NextStop    string `json:"nextStop"`
 }
 
 func (s *System) departingStop(o departingStopOptions) ([]plan.Clip, error) {
-	words, err := s.wordingFor(o.Announcer, o.Destination)
+	words, err := s.wordingFor(o.Voice, o.Destination)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := s.wordingFor(o.Announcer, o.NextStop); err != nil {
+	if _, err := s.wordingFor(o.Voice, o.NextStop); err != nil {
 		return nil, err
 	}
 	clips := plan.IDs(words.destination)
@@ -111,24 +111,24 @@ func (s *System) departingStop(o departingStopOptions) ([]plan.Clip, error) {
 		clips = []plan.Clip{{ID: words.doors}, shared.Sentence(words.destination)}
 	}
 	return append(clips,
-		plan.Clip{ID: o.Announcer + ".stops." + o.Destination},
+		plan.Clip{ID: o.Voice + ".stops." + o.Destination},
 		shared.Sentence(words.nextStop),
-		plan.Clip{ID: o.Announcer + ".stops." + o.NextStop},
+		plan.Clip{ID: o.Voice + ".stops." + o.NextStop},
 	), nil
 }
 
 type approachingStopOptions struct {
-	Announcer  string `json:"announcer"`
+	Voice      string `json:"voice"`
 	Stop       string `json:"stop"`
 	IsTerminus bool   `json:"isTerminus"`
 }
 
 func (s *System) approachingStop(o approachingStopOptions) ([]plan.Clip, error) {
-	words, err := s.wordingFor(o.Announcer, o.Stop)
+	words, err := s.wordingFor(o.Voice, o.Stop)
 	if err != nil {
 		return nil, err
 	}
-	clips := plan.IDs(words.nextStop, o.Announcer+".stops."+o.Stop)
+	clips := plan.IDs(words.nextStop, o.Voice+".stops."+o.Stop)
 	if o.IsTerminus {
 		clips = append(clips, plan.Clip{ID: words.terminus})
 	}

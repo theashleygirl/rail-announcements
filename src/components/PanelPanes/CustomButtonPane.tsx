@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 
 import useIsPlayingAnnouncement from '@helpers/useIsPlayingAnnouncement'
+import { buttonId, inVoice } from '@helpers/voices'
+import useVoice from '@hooks/useVoice'
 import DownloadIcon from 'mdi-react/DownloadIcon'
 import PlayIcon from 'mdi-react/PlayIcon'
 
@@ -25,6 +27,7 @@ function CustomButtonPane({ system, tabId, buttons, buttonSections }: ICustomBut
 
   const AnnouncementSystemInstance: AnnouncementSystem = useMemo(() => new system(), [system])
 
+  const [voice] = useVoice(AnnouncementSystemInstance)
   const [isDisabled, setIsDisabled] = useIsPlayingAnnouncement()
   const [serviceAudio] = useAtom(serviceAudioState)
 
@@ -43,7 +46,7 @@ function CustomButtonPane({ system, tabId, buttons, buttonSections }: ICustomBut
       })
 
       // A button has no option state of its own, so the service knows one by the section it sits
-      // under and its label.
+      // under and its `buttonId`.
       AnnouncementSystem.serviceRequest = serviceAudio && ANNOUNCEMENT_SERVICE_AVAILABLE ? { tabId, state: { section, label } } : null
 
       try {
@@ -66,8 +69,14 @@ function CustomButtonPane({ system, tabId, buttons, buttonSections }: ICustomBut
       sections.Announcements = [...(sections.Announcements ?? []), ...buttons]
     }
 
-    return sections
-  }, [buttons, buttonSections])
+    // A section with nothing in the chosen voice goes too, but one which was always empty still says so.
+    return Object.fromEntries(
+      Object.entries(sections)
+        .map(([name, all]) => ({ name, all, available: all.filter(button => inVoice(button, voice)) }))
+        .filter(({ all, available }) => available.length > 0 || all.length === 0)
+        .map(({ name, available }) => [name, available]),
+    )
+  }, [buttons, buttonSections, voice])
 
   if (playError) {
     throw playError
@@ -116,10 +125,10 @@ function CustomButtonPane({ system, tabId, buttons, buttonSections }: ICustomBut
                 const download = 'download' in btn ? btn.download : () => AnnouncementSystemInstance.playAudioFiles(btn.files, true)
 
                 return (
-                  <div key={btn.label} className="buttonGroup">
+                  <div key={buttonId(btn)} className="buttonGroup">
                     <button
                       onClick={() =>
-                        createClickHandler(play, sectionName, btn.label, 'play')().catch(e => {
+                        createClickHandler(play, sectionName, buttonId(btn), 'play')().catch(e => {
                           setPlayError(e)
                         })
                       }
@@ -131,7 +140,7 @@ function CustomButtonPane({ system, tabId, buttons, buttonSections }: ICustomBut
                     </button>
                     <button
                       onClick={() =>
-                        createClickHandler(download, sectionName, btn.label, 'download')().catch(e => {
+                        createClickHandler(download, sectionName, buttonId(btn), 'download')().catch(e => {
                           setPlayError(e)
                         })
                       }

@@ -103,10 +103,8 @@ type approachingStationOptions struct {
 	Connection string `json:"connection"`
 }
 
-// approachingStation ignores a connection in the female voice, which recorded
-// none: the website hides the option there.
 func (s *System) approachingStation(o approachingStationOptions) ([]plan.Clip, error) {
-	if o.Voice == "male" && o.Connection != "" {
+	if o.Connection != "" {
 		return s.inVoice(o.Voice, plan.IDs("MTS26_2", o.Station+"_N", o.Connection))
 	}
 	return s.inVoice(o.Voice, plan.IDs("MTS26_2", o.Station+"_E"))

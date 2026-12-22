@@ -10,6 +10,7 @@ import { AllAnnouncementSystems } from '../../src/announcement-data/AllSystems'
 import AnnouncementSystem from '../../src/announcement-data/AnnouncementSystem'
 import type { AudioItem, CustomAnnouncementButton, MissingAudioMode } from '../../src/announcement-data/AnnouncementSystem'
 import { AllStationsTitleValueMap } from '../../src/data/StationManipulators'
+import { buttonId, stateInVoice } from '../../src/helpers/voices'
 
 interface Plan {
   clips: { id: string; delay: number; prefix: string }[]
@@ -19,7 +20,7 @@ interface Plan {
 
 interface Case {
   tab: string
-  /** The tab's option state, or `{ section, label }` for a button. */
+  /** The tab's option state, or `{ section, label }` for a button, whose label is its `buttonId`. */
   state: unknown
   /** One plan for each time the handler asked for audio to be played. */
   calls: Plan[]
@@ -269,15 +270,19 @@ function statesFor(tab: any, seed: string): unknown[] {
   }
 
   const seen = new Set<string>()
-  return states
-    .map(clone)
-    .filter(state => {
-      const key = JSON.stringify(state)
-      if (seen.has(key)) return false
-      seen.add(key)
-      return true
-    })
-    .slice(0, STATES_PER_TAB)
+  return (
+    states
+      .map(clone)
+      // The pages only offer what the chosen voice recorded.
+      .map((state: any) => (options.voice && state.voice ? stateInVoice(options, state, state.voice) : state))
+      .filter(state => {
+        const key = JSON.stringify(state)
+        if (seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+      .slice(0, STATES_PER_TAB)
+  )
 }
 
 const alerts: string[] = []
@@ -394,8 +399,8 @@ export async function exportSystems(backend: string, moduleData: Record<string, 
         for (const button of buttons) {
           const play = 'play' in button ? button.play : () => system.playAudioFiles(button.files!)
           const played = await capture(play)
-          cases.push({ tab: tabId, state: { section, label: button.label }, ...played })
-          if (played.calls.length === 1) ((buttonPlans[tabId] ??= {})[section] ??= {})[button.label] ??= played.calls[0]
+          cases.push({ tab: tabId, state: { section, label: buttonId(button) }, ...played })
+          if (played.calls.length === 1) ((buttonPlans[tabId] ??= {})[section] ??= {})[buttonId(button)] ??= played.calls[0]
         }
       }
     }

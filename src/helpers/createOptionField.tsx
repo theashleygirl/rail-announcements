@@ -1,5 +1,6 @@
 import React from 'react'
 import Select from 'react-select'
+import { inVoice } from './voices'
 
 import type { AnnouncementState, OptionsExplanation } from '@announcement-data/AnnouncementSystem'
 
@@ -63,7 +64,9 @@ export default function createOptionField<State extends AnnouncementState = Anno
       )
 
     case 'select':
-      const opts = optionData.options.map(option => ({ value: option.value, label: option.title }))
+      const opts = optionData.options
+        .filter(option => inVoice(option, options.activeState?.voice))
+        .map(option => ({ value: option.value, label: option.title }))
 
       return (
         <label key={options.key} className="option-select" htmlFor="system-select">

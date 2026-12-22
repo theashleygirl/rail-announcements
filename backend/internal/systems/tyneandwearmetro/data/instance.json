@@ -1,5 +1,15 @@
 {
  "DESCRIPTION": "Generate Tyne and Wear Metro station, on-train and ticket machine announcements using real audio recordings.",
+ "voices": [
+  {
+   "title": "Female",
+   "value": "female"
+  },
+  {
+   "title": "Male",
+   "value": "male"
+  }
+ ],
  "AUDIO_CDN": "https://cdn.railannouncements.co.uk",
  "livePlayback": null,
  "NAME": "Tyne and Wear Metro",

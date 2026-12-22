@@ -1,5 +1,15 @@
 {
  "DESCRIPTION": "Generate Nottingham Express Transit tram announcements using real audio recordings.",
+ "voices": [
+  {
+   "title": "Claire",
+   "value": "claire"
+  },
+  {
+   "title": "Robert",
+   "value": "robert"
+  }
+ ],
  "AUDIO_CDN": "https://cdn.railannouncements.co.uk",
  "livePlayback": null,
  "NAME": "Nottingham Trams",

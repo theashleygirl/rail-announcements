@@ -2,9 +2,12 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import Tabs from './Tabs'
 import AnnouncementTabErrorBoundary from './AnnouncementTabErrorBoundary'
+import VoiceToggle from './VoiceToggle'
 
 import { useAtom } from 'jotai'
 import { selectedTabIdsState } from '@atoms'
+import { inVoice } from '@helpers/voices'
+import useVoice from '@hooks/useVoice'
 import { deletePersonalPreset, getPersonalPresets, initPersonalPresetsDb, savePersonalPreset } from '@data/db'
 
 import * as Sentry from '@sentry/nextjs'
@@ -26,12 +29,13 @@ function AnnouncementPanel({ system }: IProps) {
     window.__system = AnnouncementSystem
   }
 
-  const AnnouncementSystemInstance = useMemo<AnnouncementSystem | null>(
-    () => (AnnouncementSystem ? new AnnouncementSystem() : null),
-    [AnnouncementSystem],
-  )
+  const AnnouncementSystemInstance = useMemo<AnnouncementSystem>(() => new AnnouncementSystem(), [AnnouncementSystem])
+  const [voice] = useVoice(AnnouncementSystemInstance)
 
-  const customTabs = useMemo(() => AnnouncementSystemInstance?.customAnnouncementTabs ?? {}, [AnnouncementSystemInstance])
+  const customTabs = useMemo(
+    () => Object.fromEntries(Object.entries(AnnouncementSystemInstance.customAnnouncementTabs).filter(([, tab]) => inVoice(tab, voice))),
+    [AnnouncementSystemInstance, voice],
+  )
 
   const TabPanelMap = useMemo(
     () =>
@@ -121,18 +125,22 @@ function AnnouncementPanel({ system }: IProps) {
     }
   }, [isPresetsDbReady])
 
-  if (!AnnouncementSystem) return null
-
   return (
     <div>
-      <h2
+      <div
         css={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 16,
           marginTop: 32,
           marginBottom: 32,
         }}
       >
-        {AnnouncementSystemInstance?.NAME}
-      </h2>
+        <h2 css={{ margin: 0 }}>{AnnouncementSystemInstance.NAME}</h2>
+        <VoiceToggle system={AnnouncementSystemInstance} />
+      </div>
 
       <div
         css={{
@@ -148,7 +156,8 @@ function AnnouncementPanel({ system }: IProps) {
         </div>
 
         <Tabs
-          key={AnnouncementSystemInstance?.ID}
+          // Reach Tabs keeps stale positions when tabs come and go with the voice, so it starts afresh with each set of them.
+          key={[AnnouncementSystemInstance.ID, ...tabNames].join('::')}
           selectedTabIndex={getSelectedTab()}
           onTabChange={setSelectedTab}
           tabNames={tabNames}

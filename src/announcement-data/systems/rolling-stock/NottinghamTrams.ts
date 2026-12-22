@@ -4,36 +4,36 @@ import AnnouncementSystem, { AnyCustomAnnouncementTab, CustomAnnouncementTab, Cu
 import { clipLibraryTab, clipOptions, labelledButtons, sentence } from '../../clipLibrary'
 import Clips from './clips/NottinghamTrams.json'
 
-type Announcer = 'claire' | 'robert'
+type Voice = 'claire' | 'robert'
 
 /** The folders of whole "the next stop is …" announcements. */
 type NextStopWording = 'next-stop' | 'next-stop-for' | 'next-stop-last'
 
 interface IStartOfJourneyOptions {
-  announcer: Announcer
+  voice: Voice
   destination: string
 }
 
 interface IDepartingStopOptions {
-  announcer: Announcer
+  voice: Voice
   destination: string
   wording: NextStopWording
   nextStop: string
 }
 
 interface IApproachingStopOptions {
-  announcer: Announcer
+  voice: Voice
   wording: NextStopWording
   stop: string
 }
 
 interface IAtStopOptions {
-  announcer: Announcer
+  voice: Voice
   stop: string
   destination: string
 }
 
-const ANNOUNCER_OPTIONS: { title: string; value: Announcer }[] = [
+const VOICES: { title: string; value: Voice }[] = [
   { title: 'Claire', value: 'claire' },
   { title: 'Robert', value: 'robert' },
 ]
@@ -45,7 +45,11 @@ const NEXT_STOP_OPTIONS: { title: string; value: NextStopWording }[] = [
 ]
 
 const STOP_OPTIONS = clipOptions(Clips, 'claire.this-tram-is-for.')
-  .map(({ title, value }) => ({ value, title: titleCase(title.replace('This tram is for ', '')) }))
+  .map(({ title, value }) => ({
+    value,
+    title: titleCase(title.replace('This tram is for ', '')),
+    voice: `robert.this-tram-is-for.${value}` in Clips ? undefined : 'claire',
+  }))
   .sort((a, b) => a.title.localeCompare(b.title, 'en'))
 
 function titleCase(name: string): string {
@@ -59,12 +63,13 @@ export default class NottinghamTrams extends AnnouncementSystem {
   readonly SYSTEM_TYPE = 'train'
   readonly DESCRIPTION = 'Generate Nottingham Express Transit tram announcements using real audio recordings.'
 
+  readonly voices = VOICES
   readonly ClipIds: string[] = Object.keys(Clips)
 
   /** Every sentence is one whole recording. Only some stops were recorded as the last stop, or with their connections. */
   private async playSentences(clips: string[], download: boolean): Promise<void> {
     if (!clips.every(clip => this.ClipIds.includes(clip))) {
-      alert("This announcer didn't record this wording for this stop. Try another next stop wording.")
+      alert("This voice didn't record this wording for this stop. Try another next stop wording.")
       return
     }
 
@@ -72,29 +77,29 @@ export default class NottinghamTrams extends AnnouncementSystem {
     await this.playAudioFiles([first, ...rest.map(sentence)], download)
   }
 
-  private async playStartOfJourney({ announcer, destination }: IStartOfJourneyOptions, download: boolean = false): Promise<void> {
-    await this.playSentences([`${announcer}.this-tram-is-for.${destination}`], download)
+  private async playStartOfJourney({ voice, destination }: IStartOfJourneyOptions, download: boolean = false): Promise<void> {
+    await this.playSentences([`${voice}.this-tram-is-for.${destination}`], download)
   }
 
   private async playDepartingStop(options: IDepartingStopOptions, download: boolean = false): Promise<void> {
-    const { announcer, destination, wording, nextStop } = options
+    const { voice, destination, wording, nextStop } = options
 
-    await this.playSentences([`${announcer}.this-tram-is-for.${destination}`, `${announcer}.${wording}.${nextStop}`], download)
+    await this.playSentences([`${voice}.this-tram-is-for.${destination}`, `${voice}.${wording}.${nextStop}`], download)
   }
 
-  private async playApproachingStop({ announcer, wording, stop }: IApproachingStopOptions, download: boolean = false): Promise<void> {
-    await this.playSentences([`${announcer}.${wording}.${stop}`], download)
+  private async playApproachingStop({ voice, wording, stop }: IApproachingStopOptions, download: boolean = false): Promise<void> {
+    await this.playSentences([`${voice}.${wording}.${stop}`], download)
   }
 
-  private async playAtStop({ announcer, stop, destination }: IAtStopOptions, download: boolean = false): Promise<void> {
-    await this.playSentences([`${announcer}.this-is.${stop}`, `${announcer}.this-tram-is-for.${destination}`], download)
+  private async playAtStop({ voice, stop, destination }: IAtStopOptions, download: boolean = false): Promise<void> {
+    await this.playSentences([`${voice}.this-is.${stop}`, `${voice}.this-tram-is-for.${destination}`], download)
   }
 
   readonly customAnnouncementTabs: Record<string, AnyCustomAnnouncementTab> = {
     startOfJourney: {
       name: 'Start of journey',
       component: CustomAnnouncementPane,
-      defaultState: { announcer: 'claire', destination: 'toton-lane' },
+      defaultState: { voice: 'claire', destination: 'toton-lane' },
       props: {
         playHandler: this.playStartOfJourney.bind(this),
         presets: [
@@ -104,7 +109,7 @@ export default class NottinghamTrams extends AnnouncementSystem {
           { name: 'Clifton South to Phoenix Park', state: { destination: 'phoenix-park' } },
         ],
         options: {
-          announcer: { name: 'Announcer', type: 'select', default: 'claire', options: ANNOUNCER_OPTIONS },
+          voice: { name: 'Voice', type: 'select', default: 'claire', options: VOICES },
           destination: { name: 'Terminates at', type: 'select', default: 'toton-lane', options: STOP_OPTIONS },
         },
       },
@@ -112,7 +117,7 @@ export default class NottinghamTrams extends AnnouncementSystem {
     departingStop: {
       name: 'Departing stop',
       component: CustomAnnouncementPane,
-      defaultState: { announcer: 'claire', destination: 'toton-lane', wording: 'next-stop', nextStop: 'butlers-hill' },
+      defaultState: { voice: 'claire', destination: 'toton-lane', wording: 'next-stop', nextStop: 'butlers-hill' },
       props: {
         playHandler: this.playDepartingStop.bind(this),
         presets: [
@@ -125,7 +130,7 @@ export default class NottinghamTrams extends AnnouncementSystem {
           },
         ],
         options: {
-          announcer: { name: 'Announcer', type: 'select', default: 'claire', options: ANNOUNCER_OPTIONS },
+          voice: { name: 'Voice', type: 'select', default: 'claire', options: VOICES },
           destination: { name: 'Terminates at', type: 'select', default: 'toton-lane', options: STOP_OPTIONS },
           wording: { name: 'Next stop wording', type: 'select', default: 'next-stop', options: NEXT_STOP_OPTIONS },
           nextStop: { name: 'Next stop', type: 'select', default: 'butlers-hill', options: STOP_OPTIONS },
@@ -135,7 +140,7 @@ export default class NottinghamTrams extends AnnouncementSystem {
     approachingStop: {
       name: 'Approaching stop',
       component: CustomAnnouncementPane,
-      defaultState: { announcer: 'claire', wording: 'next-stop', stop: 'old-market-square' },
+      defaultState: { voice: 'claire', wording: 'next-stop', stop: 'old-market-square' },
       props: {
         playHandler: this.playApproachingStop.bind(this),
         presets: [
@@ -148,7 +153,7 @@ export default class NottinghamTrams extends AnnouncementSystem {
           { name: 'Phoenix Park (terminating)', state: { wording: 'next-stop-last', stop: 'phoenix-park' } },
         ],
         options: {
-          announcer: { name: 'Announcer', type: 'select', default: 'claire', options: ANNOUNCER_OPTIONS },
+          voice: { name: 'Voice', type: 'select', default: 'claire', options: VOICES },
           wording: { name: 'Next stop wording', type: 'select', default: 'next-stop', options: NEXT_STOP_OPTIONS },
           stop: { name: 'Stop', type: 'select', default: 'old-market-square', options: STOP_OPTIONS },
         },
@@ -157,7 +162,7 @@ export default class NottinghamTrams extends AnnouncementSystem {
     atStop: {
       name: 'At stop',
       component: CustomAnnouncementPane,
-      defaultState: { announcer: 'claire', stop: 'old-market-square', destination: 'toton-lane' },
+      defaultState: { voice: 'claire', stop: 'old-market-square', destination: 'toton-lane' },
       props: {
         playHandler: this.playAtStop.bind(this),
         presets: [
@@ -167,7 +172,7 @@ export default class NottinghamTrams extends AnnouncementSystem {
           { name: 'Nottingham Station, for Phoenix Park', state: { stop: 'nottingham-station', destination: 'phoenix-park' } },
         ],
         options: {
-          announcer: { name: 'Announcer', type: 'select', default: 'claire', options: ANNOUNCER_OPTIONS },
+          voice: { name: 'Voice', type: 'select', default: 'claire', options: VOICES },
           stop: { name: 'This stop', type: 'select', default: 'old-market-square', options: STOP_OPTIONS },
           destination: { name: 'Terminates at', type: 'select', default: 'toton-lane', options: STOP_OPTIONS },
         },
@@ -178,11 +183,19 @@ export default class NottinghamTrams extends AnnouncementSystem {
       component: CustomButtonPane,
       props: {
         buttonSections: {
-          Tickets: labelledButtons({
-            'Buy a ticket or validate your smart card (Claire)': 'claire.messages.please-ensure-you-have-purchased-a-ticket-or-validated-your',
-            'Buy a ticket or scan your smart card (Claire)': 'claire.messages.please-ensure-you-purchase-a-ticket-or-scan-your-smart-card',
-            'Buy a ticket or scan your smart card (Robert)': 'robert.messages.please-ensure-you-purchase-a-ticket-or-scan-your-smart-card',
-          }),
+          Tickets: [
+            ...labelledButtons(
+              {
+                'Buy a ticket or validate your smart card': 'claire.messages.please-ensure-you-have-purchased-a-ticket-or-validated-your',
+                'Buy a ticket or scan your smart card': 'claire.messages.please-ensure-you-purchase-a-ticket-or-scan-your-smart-card',
+              },
+              'claire',
+            ),
+            ...labelledButtons(
+              { 'Buy a ticket or scan your smart card': 'robert.messages.please-ensure-you-purchase-a-ticket-or-scan-your-smart-card' },
+              'robert',
+            ),
+          ],
           'Nottingham Station (Wendy)': labelledButtons({
             'The next stop is Nottingham Station': 'wendy.next-stop.nottingham-station',
             'The next stop is Nottingham Station, the last stop': 'wendy.next-stop-last.nottingham-station',
@@ -190,10 +203,13 @@ export default class NottinghamTrams extends AnnouncementSystem {
             'Nottingham Station, for the railway station': 'wendy.this-is-for.nottingham-station',
             'This tram is for Nottingham Station': 'wendy.this-tram-is-for.nottingham-station',
           }),
-          'Alternate recordings (Robert)': labelledButtons({
-            'The next stop is Bulwell, with connections': 'robert.next-stop-for.bulwell-re-record',
-            'The next stop is Hucknall, with connections': 'robert.next-stop-for.hucknall-re-record',
-          }),
+          'Alternate recordings': labelledButtons(
+            {
+              'The next stop is Bulwell, with connections': 'robert.next-stop-for.bulwell-re-record',
+              'The next stop is Hucknall, with connections': 'robert.next-stop-for.hucknall-re-record',
+            },
+            'robert',
+          ),
           'Covid-19 (Luke)': labelledButtons({
             'Tram too busy, wait for the next one': 'luke.busy-tram',
             'Keep your distance': 'luke.distance',
@@ -202,6 +218,6 @@ export default class NottinghamTrams extends AnnouncementSystem {
         },
       },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips),
+    library: clipLibraryTab(this, Clips, id => VOICES.find(({ value }) => id.startsWith(`${value}.`))?.value),
   }
 }

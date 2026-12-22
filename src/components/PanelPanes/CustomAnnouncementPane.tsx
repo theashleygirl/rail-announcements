@@ -20,6 +20,8 @@ import CopyIcon from 'mdi-react/ContentCopyIcon'
 import { useAtom } from 'jotai'
 import { serviceAudioState, tabStateFamily } from '@atoms/index'
 import { SystemTabState } from '@data/SystemTabState'
+import { inVoice, stateInVoice } from '@helpers/voices'
+import useVoice from '@hooks/useVoice'
 
 import copy from 'copy-to-clipboard'
 import { enqueueSnackbar, useSnackbar } from 'notistack'
@@ -39,6 +41,8 @@ export interface ICustomAnnouncementPreset<State extends AnnouncementState = Ann
    * Merged over the tab's default state, so a preset only needs to name the options it changes.
    */
   state: Partial<State>
+  /** Only offers the preset in this one of the system's `voices`. */
+  voice?: string
 }
 
 export interface ICustomAnnouncementPaneProps<State extends AnnouncementState = AnnouncementState, ExtraOptionIds extends string = never> {
@@ -93,7 +97,15 @@ function CustomAnnouncementPane({
 
   const [isPlayingAnnouncement, setIsPlayingAnnouncement] = useIsPlayingAnnouncement()
   const stateKey = `${systemId}::${tabId}`
-  const [optionsState, setOptionsState] = useAtom(tabStateFamily(stateKey))
+  const [storedState, setOptionsState] = useAtom(tabStateFamily(stateKey))
+
+  const AnnouncementSystemInstance: AnnouncementSystem = React.useMemo(() => new system(), [system])
+  const [voice, setVoice] = useVoice(AnnouncementSystemInstance)
+
+  const optionsState = React.useMemo(
+    () => (storedState && voice ? stateInVoice(options, storedState, voice) : storedState),
+    [options, storedState, voice],
+  )
 
   useEffect(() => {
     const defaults = Object.entries(options).reduce<AnnouncementState>((acc, [key, opt]) => {
@@ -104,19 +116,17 @@ function CustomAnnouncementPane({
       return acc
     }, {})
 
-    if (!optionsState) {
+    if (!storedState) {
       setOptionsState(defaults)
       return
     }
 
     // A shared or restored announcement predates any option added since it was saved, so fill the
     // gaps before a play handler reads state which its options type says is always there.
-    if (Object.keys(defaults).some(key => !(key in optionsState))) {
-      setOptionsState({ ...defaults, ...optionsState })
+    if (Object.keys(defaults).some(key => !(key in storedState))) {
+      setOptionsState({ ...defaults, ...storedState })
     }
-  }, [optionsState])
-
-  const AnnouncementSystemInstance: AnnouncementSystem = React.useMemo(() => new system(), [system])
+  }, [storedState])
 
   function createFieldUpdater(field: string): (value: any) => void {
     return (value): void => {
@@ -367,19 +377,21 @@ function CustomAnnouncementPane({
             >
               {presets.length === 0 && <p>Sorry, no presets are available for this announcement.</p>}
 
-              {presets.map(preset => (
-                <button
-                  key={preset.name}
-                  onClick={() => {
-                    setOptionsState({ ...defaultState, ...preset.state })
-                  }}
-                >
-                  <span className="buttonLabel">
-                    <PresetIcon />
-                    {preset.name}
-                  </span>
-                </button>
-              ))}
+              {presets
+                .filter(preset => inVoice(preset, voice))
+                .map(preset => (
+                  <button
+                    key={preset.name}
+                    onClick={() => {
+                      setOptionsState({ ...defaultState, ...preset.state })
+                    }}
+                  >
+                    <span className="buttonLabel">
+                      <PresetIcon />
+                      {preset.name}
+                    </span>
+                  </button>
+                ))}
             </div>
           </section>
         )}
@@ -433,7 +445,10 @@ function CustomAnnouncementPane({
                 <PersonalPresetButton
                   key={preset.presetId}
                   presetData={preset}
-                  onClick={() => setOptionsState({ ...defaultState, ...preset.state })}
+                  onClick={() => {
+                    setOptionsState({ ...defaultState, ...preset.state })
+                    if (typeof preset.state.voice === 'string') setVoice(preset.state.voice)
+                  }}
                   onDelete={() => deletePersonalPreset(systemId, tabId, preset.presetId).finally(loadPersonalPresetsForTab)}
                 />
               ))}
@@ -459,6 +474,8 @@ function CustomAnnouncementPane({
           <>
             {Object.entries(options)
               .map(([key, opt]) => {
+                // The toggle at the top of the page sets it.
+                if (key === 'voice' && AnnouncementSystemInstance.voices) return null
                 if (opt.onlyShowWhen && !opt.onlyShowWhen(optionsState)) return null
 
                 return createOptionField(opt, { onChange: createFieldUpdater(key), value: optionsState[key], key, activeState: optionsState })

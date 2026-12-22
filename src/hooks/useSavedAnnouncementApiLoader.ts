@@ -1,4 +1,4 @@
-import { selectedTabIdsState, tabStateFamily } from '@atoms/index'
+import { selectedTabIdsState, selectedVoicesState, tabStateFamily } from '@atoms/index'
 import { SystemTabState } from '@data/SystemTabState'
 import { SnackbarKey, useSnackbar } from 'notistack'
 import { useEffect } from 'react'
@@ -85,6 +85,9 @@ export default function useSavedAnnouncementApiLoader() {
 
             store.set(tabStateFamily(`${state.systemId}::${state.tabId}`), state.state)
             setSelectedTabIds(prev => ({ ...prev, [state.systemId]: state.tabId }))
+
+            const { voice } = state.state as { voice?: unknown }
+            if (typeof voice === 'string') store.set(selectedVoicesState, prev => ({ ...prev, [state.systemId]: voice }))
 
             enqueueSnackbar("We've loaded your shared announcement options", { variant: 'success' })
 

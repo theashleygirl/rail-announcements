@@ -47,48 +47,48 @@ func (s *System) sentences(first string, rest ...string) ([]plan.Clip, error) {
 	}
 	for _, clip := range clips {
 		if !s.clips[clip.ID] {
-			return nil, errors.New("This announcer didn't record this wording for this stop. Try another next stop wording.")
+			return nil, errors.New("This voice didn't record this wording for this stop. Try another next stop wording.")
 		}
 	}
 	return clips, nil
 }
 
 type startOfJourneyOptions struct {
-	Announcer   string `json:"announcer"`
+	Voice       string `json:"voice"`
 	Destination string `json:"destination"`
 }
 
 func (s *System) startOfJourney(o startOfJourneyOptions) ([]plan.Clip, error) {
-	return s.sentences(o.Announcer + ".this-tram-is-for." + o.Destination)
+	return s.sentences(o.Voice + ".this-tram-is-for." + o.Destination)
 }
 
 type departingStopOptions struct {
-	Announcer   string `json:"announcer"`
+	Voice       string `json:"voice"`
 	Destination string `json:"destination"`
 	Wording     string `json:"wording"`
 	NextStop    string `json:"nextStop"`
 }
 
 func (s *System) departingStop(o departingStopOptions) ([]plan.Clip, error) {
-	return s.sentences(o.Announcer+".this-tram-is-for."+o.Destination, o.Announcer+"."+o.Wording+"."+o.NextStop)
+	return s.sentences(o.Voice+".this-tram-is-for."+o.Destination, o.Voice+"."+o.Wording+"."+o.NextStop)
 }
 
 type approachingStopOptions struct {
-	Announcer string `json:"announcer"`
-	Wording   string `json:"wording"`
-	Stop      string `json:"stop"`
+	Voice   string `json:"voice"`
+	Wording string `json:"wording"`
+	Stop    string `json:"stop"`
 }
 
 func (s *System) approachingStop(o approachingStopOptions) ([]plan.Clip, error) {
-	return s.sentences(o.Announcer + "." + o.Wording + "." + o.Stop)
+	return s.sentences(o.Voice + "." + o.Wording + "." + o.Stop)
 }
 
 type atStopOptions struct {
-	Announcer   string `json:"announcer"`
+	Voice       string `json:"voice"`
 	Stop        string `json:"stop"`
 	Destination string `json:"destination"`
 }
 
 func (s *System) atStop(o atStopOptions) ([]plan.Clip, error) {
-	return s.sentences(o.Announcer+".this-is."+o.Stop, o.Announcer+".this-tram-is-for."+o.Destination)
+	return s.sentences(o.Voice+".this-is."+o.Stop, o.Voice+".this-tram-is-for."+o.Destination)
 }

@@ -1,5 +1,15 @@
 {
  "DESCRIPTION": "Generate Blackpool tram on-board announcements using real audio recordings of Andy Mitchell and Bryan Lindop.",
+ "voices": [
+  {
+   "title": "Andy Mitchell",
+   "value": "andy"
+  },
+  {
+   "title": "Bryan Lindop",
+   "value": "bryan"
+  }
+ ],
  "AUDIO_CDN": "https://cdn.railannouncements.co.uk",
  "livePlayback": null,
  "NAME": "Blackpool Trams",
