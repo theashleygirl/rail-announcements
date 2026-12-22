@@ -605,6 +605,17 @@ const changelog: IChangelogVersion[] = [
       'Build announcement audio on our server by default, so a downloaded announcement is an MP3 file instead of a WAV file. To build announcements in your browser, clear the "Build announcement audio on our server" checkbox',
     ],
   },
+  {
+    date: '2026-12-22',
+    additions: [
+      '[c2c] Add Class 357/387/720 announcements',
+      '[Southern] Add Class 313 announcements',
+      '[TransPennine Express] Add on-train announcements',
+      '[Trams] Add Edinburgh, Blackpool, Nottingham and Manchester Metrolink announcements',
+      '[Tyne and Wear Metro] Add station, on-train and ticket machine announcements',
+      '[Bee Network] Add Greater Manchester bus announcements',
+    ],
+  },
 ]
 
 export default changelog

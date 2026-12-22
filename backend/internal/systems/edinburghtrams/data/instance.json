@@ -1,0 +1,9 @@
+{
+ "DESCRIPTION": "Generate Edinburgh Trams on-board announcements using real audio recordings.",
+ "AUDIO_CDN": "https://cdn.railannouncements.co.uk",
+ "livePlayback": null,
+ "NAME": "Edinburgh Trams",
+ "ID": "EDINBURGH_TRAMS_V1",
+ "FILE_PREFIX": "Edinburgh Trams",
+ "SYSTEM_TYPE": "train"
+}
