@@ -31,7 +31,6 @@ interface ITerminusOptions {
  * to Bury", `VBRY` the same "via Victoria", and `TBRY` "this is Bury, where this service terminates".
  */
 const byTitle = (a: { title: string }, b: { title: string }) => a.title.localeCompare(b.title, 'en')
-const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 const M5000_CLIPS = clipOptions(Clips, 'm5000.')
 
@@ -45,7 +44,7 @@ const DESTINATION_OPTIONS = M5000_CLIPS.filter(clip => /^D[A-Z]{3}$/.test(clip.v
 
 /** The source's `TSHL` (Shudehill) is a copy of the East Didsbury recording, so Shudehill isn't offered. */
 const TERMINUS_OPTIONS = M5000_CLIPS.filter(clip => /^T[A-Z]{3}$/.test(clip.value) && !['TERM', 'TSHL'].includes(clip.value))
-  .map(({ title, value }) => ({ value: value.slice(1), title: title.replace(/^This is (.*) where this service terminates$/, '$1') }))
+  .map(({ title, value }) => ({ value: value.slice(1), title: title.replace(/^This is (.*), where this service terminates$/, '$1') }))
   .sort(byTitle)
 
 const VIA_OPTIONS = [
@@ -76,11 +75,14 @@ const T68_ROUTES: [title: string, prefix: string][] = [
   ['Piccadilly to Eccles', 'PE'],
 ]
 
-/** The T68 clips are whole announcements. The section names the service, so its buttons leave that part out. */
+/**
+ * The T68 clips are whole announcements. The section names the service, so its buttons leave that part out, and the full stop of what is then
+ * a single sentence.
+ */
 function t68Buttons(prefix: string): CustomAnnouncementButton[] {
   return Object.keys(Clips)
     .filter(id => id.startsWith(`t68.${prefix}_`))
-    .map(id => ({ label: capitalise(Clips[id].replace(/^This is an? \w+ service /, '')), files: [id] }))
+    .map(id => ({ label: Clips[id].replace(/^This is an? \w+ service\. /, '').replace(/^([^.]*)\.$/, '$1'), files: [id] }))
 }
 
 export default class Metrolink extends AnnouncementSystem {

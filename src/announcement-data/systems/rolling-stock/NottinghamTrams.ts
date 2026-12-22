@@ -20,7 +20,7 @@ const ANNOUNCER_OPTIONS: { title: string; value: Announcer }[] = [
 
 const PHRASE_OPTIONS: { title: string; value: Phrase }[] = [
   { title: 'The next stop is …', value: 'next-stop' },
-  { title: 'The next stop is … which is the last stop', value: 'next-stop-last' },
+  { title: 'The next stop is …, which is the last stop', value: 'next-stop-last' },
   { title: 'This is …', value: 'this-is' },
   { title: 'This tram is for …', value: 'this-tram-is-for' },
 ]
