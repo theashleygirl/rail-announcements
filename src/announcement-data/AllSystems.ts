@@ -25,6 +25,7 @@ import EdinburghTrams from './systems/rolling-stock/EdinburghTrams'
 import BlackpoolTrams from './systems/rolling-stock/BlackpoolTrams'
 import C2C from './systems/rolling-stock/C2C'
 import BeeNetwork from './systems/rolling-stock/BeeNetwork'
+import Metrolink from './systems/rolling-stock/Metrolink'
 
 import type TrainAnnouncementSystem from './TrainAnnouncementSystem'
 import type StationAnnouncementSystem from './StationAnnouncementSystem'
@@ -56,6 +57,7 @@ export const AllOtherAnnouncementSystems: AnnouncementSystemClass[] = [
   EdinburghTrams,
   BlackpoolTrams,
   BeeNetwork,
+  Metrolink,
 ]
 
 export const AllAnnouncementSystems: AnnouncementSystemClass[] = [
