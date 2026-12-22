@@ -64,6 +64,7 @@ const Systems = [
       { title: 'Blackpool Trams', url: '/rolling-stock/blackpool-trams', new: true },
       { title: 'Bee Network buses', url: '/rolling-stock/bee-network', new: true },
       { title: 'Manchester Metrolink', url: '/rolling-stock/manchester-metrolink', new: true },
+      { title: 'Tyne and Wear Metro', url: '/rolling-stock/tyne-and-wear-metro', new: true },
     ],
   },
   {

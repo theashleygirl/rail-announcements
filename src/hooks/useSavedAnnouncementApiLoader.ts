@@ -29,6 +29,7 @@ const idToPath: Record<string, string> = {
   C2C_V1: '/rolling-stock/c2c',
   BEE_NETWORK_BUS_V1: '/rolling-stock/bee-network',
   MANCHESTER_METROLINK_V1: '/rolling-stock/manchester-metrolink',
+  TYNE_AND_WEAR_METRO_V1: '/rolling-stock/tyne-and-wear-metro',
 
   // Stations
   AMEY_CELIA_V1: '/stations/amey-celia-drummond',
