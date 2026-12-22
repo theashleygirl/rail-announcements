@@ -28,6 +28,7 @@ import BeeNetwork from './systems/rolling-stock/BeeNetwork'
 import Metrolink from './systems/rolling-stock/Metrolink'
 import TyneAndWearMetro from './systems/rolling-stock/TyneAndWearMetro'
 import NottinghamTrams from './systems/rolling-stock/NottinghamTrams'
+import SouthernClass313 from './systems/rolling-stock/SouthernClass313'
 
 import type TrainAnnouncementSystem from './TrainAnnouncementSystem'
 import type StationAnnouncementSystem from './StationAnnouncementSystem'
@@ -46,6 +47,7 @@ export const AllTrainAnnouncementSystems: AnnouncementSystemClass<TrainAnnouncem
   WMTClass323,
   MerseyrailClass777,
   C2C,
+  SouthernClass313,
 ]
 
 export const AllStationAnnouncementSystems: AnnouncementSystemClass<StationAnnouncementSystem>[] = [AmeyPhil, AmeyCelia, ScotRail, Banedanmark]

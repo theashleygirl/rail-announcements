@@ -31,6 +31,7 @@ const idToPath: Record<string, string> = {
   MANCHESTER_METROLINK_V1: '/rolling-stock/manchester-metrolink',
   TYNE_AND_WEAR_METRO_V1: '/rolling-stock/tyne-and-wear-metro',
   NOTTINGHAM_TRAMS_V1: '/rolling-stock/nottingham-trams',
+  SN_CLASS_313_V1: '/rolling-stock/southern-class-313',
 
   // Stations
   AMEY_CELIA_V1: '/stations/amey-celia-drummond',
