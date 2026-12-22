@@ -36,7 +36,7 @@ export default function Disclaimers({ customDisclaimers = [] }: DisclaimersProps
 
         <h2>Health and safety</h2>
         <p>
-          This website is provided for educations and entertainment purposes only. It may not be used as a replacement for a public customer
+          This website is provided for education and entertainment purposes only. It may not be used as a replacement for a public customer
           information system or be used as a source of accurate real-time data.
         </p>
       </aside>

@@ -27,7 +27,7 @@ interface IWelcomeAnnouncementOptions {
 const announcementPresets: Readonly<{ welcome: ICustomAnnouncementPreset<IWelcomeAnnouncementOptions>[] }> = {
   welcome: [
     {
-      name: 'Reddich to Four Oaks',
+      name: 'Redditch to Four Oaks',
       state: {
         terminatesAtCode: 'FOK',
         readAllStations: true,

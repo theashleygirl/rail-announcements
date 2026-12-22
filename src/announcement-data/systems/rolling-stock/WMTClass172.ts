@@ -24,7 +24,7 @@ interface IWelcomeAnnouncementOptions {
 const announcementPresets: Readonly<{ welcome: ICustomAnnouncementPreset<IWelcomeAnnouncementOptions>[] }> = {
   welcome: [
     {
-      name: 'Dorridge to Worcester Forgate Street',
+      name: 'Dorridge to Worcester Foregate Street',
       state: {
         terminatesAtCode: 'WOF',
         toc: 'WMR',
@@ -62,7 +62,7 @@ const announcementPresets: Readonly<{ welcome: ICustomAnnouncementPreset<IWelcom
       },
     },
     {
-      name: 'Kidderminister to Stratford-upon-Avon',
+      name: 'Kidderminster to Stratford-upon-Avon',
       state: {
         terminatesAtCode: 'SAV',
         toc: 'LM',
