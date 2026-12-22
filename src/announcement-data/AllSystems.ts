@@ -23,6 +23,7 @@ import TfLDLR from './systems/rolling-stock/TfLDLR'
 import LnerAzuma from './systems/rolling-stock/LNERAzuma'
 import EdinburghTrams from './systems/rolling-stock/EdinburghTrams'
 import BlackpoolTrams from './systems/rolling-stock/BlackpoolTrams'
+import C2C from './systems/rolling-stock/C2C'
 
 import type TrainAnnouncementSystem from './TrainAnnouncementSystem'
 import type StationAnnouncementSystem from './StationAnnouncementSystem'
@@ -40,6 +41,7 @@ export const AllTrainAnnouncementSystems: AnnouncementSystemClass<TrainAnnouncem
   WMTClass172,
   WMTClass323,
   MerseyrailClass777,
+  C2C,
 ]
 
 export const AllStationAnnouncementSystems: AnnouncementSystemClass<StationAnnouncementSystem>[] = [AmeyPhil, AmeyCelia, ScotRail, Banedanmark]
