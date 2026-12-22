@@ -1,7 +1,7 @@
 import CustomAnnouncementPane from '@components/PanelPanes/CustomAnnouncementPane'
 import CustomButtonPane from '@components/PanelPanes/CustomButtonPane'
 import AnnouncementSystem, { AnyCustomAnnouncementTab, AudioItem, CustomAnnouncementTab, CustomButtonTab } from '../../AnnouncementSystem'
-import { clipLibraryTab, clipOptions, labelledButtons, optionalSentence, sentence } from '../../clipLibrary'
+import { clipOptions, labelledButtons, optionalSentence, sentence } from '../../clipLibrary'
 import Clips from './clips/EdinburghTrams.json'
 
 interface IStartOfJourneyOptions {
@@ -321,6 +321,5 @@ export default class EdinburghTrams extends AnnouncementSystem {
         },
       },
     } satisfies CustomButtonTab,
-    library: clipLibraryTab(this, Clips),
   }
 }

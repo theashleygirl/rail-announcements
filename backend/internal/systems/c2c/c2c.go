@@ -162,10 +162,14 @@ func (s *System) disruption(o disruptionOptions) ([]plan.Clip, error) {
 		clips = plan.IDs("ann.A01", "ann.A02")
 	case "running late":
 		clips = plan.IDs("ann.600", "minutes."+o.MinutesLate, "ann.601")
+	case "over an hour late":
+		clips = plan.IDs("ann.600", "ann.603")
 	case "terminate":
 		clips = plan.IDs("ann.A01", "ann.A03", "stations."+o.Station)
 	case "not stop":
 		clips = plan.IDs("ann.A01", "ann.A04", "stations."+o.Station)
+	case "stop additionally":
+		clips = plan.IDs("ann.A01", "ann.A07", "stations."+o.Station)
 	case "fewer carriages":
 		clips = plan.IDs("ann.A01", "ann.A06")
 	default:

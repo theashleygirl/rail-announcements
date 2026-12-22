@@ -32,6 +32,8 @@ func New() (*System, error) {
 	s.Recorded, err = shared.NewRecorded(instanceData, buttonData, map[string]shared.TabFunc{
 		"nextTrain":          shared.Tab(s.nextTrain),
 		"trainDue":           shared.Tab(s.trainDue),
+		"lastTrain":          shared.Tab(s.lastTrain),
+		"notStopping":        shared.Tab(s.notStopping),
 		"departingStation":   shared.Tab(s.departingStation),
 		"approachingStation": shared.Tab(s.approachingStation),
 		"disruption":         shared.Tab(s.disruption),
@@ -80,6 +82,49 @@ type trainDueOptions struct {
 
 func (s *System) trainDue(o trainDueOptions) ([]plan.Clip, error) {
 	return s.inVoice(o.Voice, plan.IDs("MTS28_1", o.Destination+"_N", "MTS28_2", o.Minutes+"_N", "MTS28_3"))
+}
+
+type lastTrainOptions struct {
+	Voice        string `json:"voice"`
+	Announcement string `json:"announcement"`
+	Destination  string `json:"destination"`
+	Minutes      string `json:"minutes"`
+	Platform     string `json:"platform"`
+}
+
+func (s *System) lastTrain(o lastTrainOptions) ([]plan.Clip, error) {
+	var clips []plan.Clip
+	switch o.Announcement {
+	case "due":
+		clips = plan.IDs("MSD02_1", o.Destination+"_N", "MSD02_2", o.Minutes+"_N", "MSD02_3")
+	case "at":
+		clips = plan.IDs("MTS17_1", o.Destination+"_N", "MTS17_2", o.Platform+"_E")
+	case "departed":
+		clips = plan.IDs("MTS15_1", o.Destination+"_N", "MTS15_2")
+	case "no more":
+		clips = plan.IDs("MTS27", o.Platform+"_E")
+	default:
+		return nil, fmt.Errorf("unknown last train announcement %q", o.Announcement)
+	}
+	return s.inVoice(o.Voice, clips)
+}
+
+// notStoppingAt is "This train will not stop at …", the only one of these
+// announcements which names a station. The rest name a platform.
+const notStoppingAt = "MTS09"
+
+type notStoppingOptions struct {
+	Voice        string `json:"voice"`
+	Announcement string `json:"announcement"`
+	Platform     string `json:"platform"`
+	Station      string `json:"station"`
+}
+
+func (s *System) notStopping(o notStoppingOptions) ([]plan.Clip, error) {
+	if o.Announcement == notStoppingAt {
+		return s.inVoice(o.Voice, plan.IDs(notStoppingAt, o.Station+"_E"))
+	}
+	return s.inVoice(o.Voice, plan.IDs(o.Announcement+"_1", o.Platform+"_N", o.Announcement+"_2"))
 }
 
 type departingStationOptions struct {
