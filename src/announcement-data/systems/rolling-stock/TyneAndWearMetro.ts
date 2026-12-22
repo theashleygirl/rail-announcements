@@ -367,7 +367,7 @@ export default class TyneAndWearMetro extends AnnouncementSystem {
           { name: 'Monument, for the city centre', voice: 'male', state: { station: 'PHSN14', connection: 'S3_49' } },
           { name: 'Haymarket, for city centre shops', voice: 'male', state: { station: 'PHSN13', connection: 'S3_62' } },
           { name: 'Sunderland, for the city centre', voice: 'male', state: { station: 'PHSN54', connection: 'S3_54' } },
-          { name: "St Peter's, for the National Glass Centre (male)", state: { voice: 'male', station: 'PHSN53', connection: 'S3_59' } },
+          { name: "St Peter's, for the National Glass Centre", voice: 'male', state: { station: 'PHSN53', connection: 'S3_59' } },
           { name: 'South Shields', state: { station: 'PHSN26' } },
         ],
         options: {

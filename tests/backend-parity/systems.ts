@@ -248,7 +248,7 @@ function statesFor(tab: any, seed: string): unknown[] {
   if (!base) return []
   const next = random(hash(seed))
   const options: Record<string, any> = tab.props.options || {}
-  const presets: unknown[] = (tab.props.presets || []).map((preset: any) => ({ ...base, ...preset.state }))
+  const presets: unknown[] = (tab.props.presets || []).map((preset: any) => ({ ...base, voice: preset.voice ?? base.voice, ...preset.state }))
   const states: unknown[] = [base, ...presets]
 
   const choices: Choice[] = Object.entries(options)
