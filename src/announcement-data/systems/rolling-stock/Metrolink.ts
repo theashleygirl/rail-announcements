@@ -67,13 +67,22 @@ const VIA_OPTIONS = [
 ]
 
 const TERMINATES = 'TERM'
+
+/** "This service will not stop at …". Every other note carries on the sentence before it: "… where passengers should change for …". */
+const NOT_STOPPING = ['CN20', 'CN21', 'CN22', 'CN23']
+
 const NOTE_OPTIONS = [
   { title: 'None', value: '' },
   ...M5000_CLIPS.filter(clip => clip.value === TERMINATES || (clip.value.startsWith('CN') && clip.value.length > 3)).map(clip => ({
     ...clip,
-    title: `… ${clip.title.replace(/^Where/, 'where')}`,
+    title: NOT_STOPPING.includes(clip.value) ? clip.title : `… ${clip.title.replace(/^Where/, 'where')}`,
   })),
 ]
+
+function noteClips(note: string): AudioItem[] {
+  if (!note) return []
+  return [NOT_STOPPING.includes(note) ? sentence(`m5000.${note}`) : `m5000.${note}`]
+}
 
 const T68_ROUTES: [title: string, prefix: string][] = [
   ['Altrincham to Bury', 'AB'],
@@ -118,15 +127,12 @@ export default class Metrolink extends AnnouncementSystem {
 
   private async playDepartingStop(options: IDepartingStopOptions, download: boolean = false): Promise<void> {
     const { destination, via, nextStop, note } = options
-    const files: AudioItem[] = [...this.serviceTo(destination, via), sentence(`m5000.${nextStop}`)]
 
-    if (note) files.push(`m5000.${note}`)
-
-    await this.playAudioFiles(files, download)
+    await this.playAudioFiles([...this.serviceTo(destination, via), sentence(`m5000.${nextStop}`), ...noteClips(note)], download)
   }
 
   private async playApproachingStop({ stop, note }: IApproachingStopOptions, download: boolean = false): Promise<void> {
-    await this.playAudioFiles([`m5000.${stop}`, ...(note ? [`m5000.${note}`] : [])], download)
+    await this.playAudioFiles([`m5000.${stop}`, ...noteClips(note)], download)
   }
 
   private async playAtStop({ stop }: IAtStopOptions, download: boolean = false): Promise<void> {

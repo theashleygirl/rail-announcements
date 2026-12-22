@@ -1,6 +1,6 @@
 import React from 'react'
 import Select from 'react-select'
-import { inVoice } from './voices'
+import { isRecorded } from './voices'
 
 import type { AnnouncementState, OptionsExplanation } from '@announcement-data/AnnouncementSystem'
 
@@ -68,7 +68,7 @@ export default function createOptionField<State extends AnnouncementState = Anno
       const opts = optionData.options.map(option => ({
         value: option.value,
         label: option.title,
-        isDisabled: !inVoice(option, options.activeState?.voice),
+        isDisabled: !isRecorded(option, options.activeState, options.activeState?.voice),
       }))
 
       return (

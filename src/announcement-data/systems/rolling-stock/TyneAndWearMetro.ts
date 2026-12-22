@@ -64,7 +64,11 @@ interface IReplacementBusOptions {
 const phraseOptions = (prefix: string) =>
   clipOptions(Clips, 'female.')
     .filter(clip => clip.value.startsWith(prefix) && clip.value.endsWith('_N'))
-    .map(({ title, value }) => ({ title: title.replace('Female: ', ''), value: value.slice(0, -2) }))
+    .map(({ title, value }) => ({
+      title: title.replace('Female: ', ''),
+      value: value.slice(0, -2),
+      voice: `male.${value}` in Clips ? undefined : 'female',
+    }))
 
 const STATION_OPTIONS = phraseOptions('PHSN').sort((a, b) => a.title.localeCompare(b.title, 'en'))
 const REASON_OPTIONS = phraseOptions('PHIN')

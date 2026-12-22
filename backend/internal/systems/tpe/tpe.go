@@ -127,13 +127,12 @@ func (s *System) approachingStation(o approachingStationOptions) ([]plan.Clip, e
 	}
 	clips = append(clips, shared.OptionalSentence(o.Doors)...)
 	clips = append(clips, shared.OptionalSentence(o.Care)...)
-	// "If you're leaving the train, take a moment to check…"
-	clips = append(clips, shared.Sentence("3056"))
 	if o.IsTerminus {
-		// "Thank you for travelling with TransPennine Express"
-		clips = append(clips, shared.Sentence("3061"))
+		// "Before leaving the train, take a moment to check…", then "Thank you for travelling with TransPennine Express"
+		return append(clips, shared.Sentence("3055"), shared.Sentence("3061")), nil
 	}
-	return clips, nil
+	// "If you're leaving the train, take a moment to check…"
+	return append(clips, shared.Sentence("3056")), nil
 }
 
 type atStationOptions struct {
@@ -150,7 +149,7 @@ func (s *System) atStation(o atStationOptions) ([]plan.Clip, error) {
 	}
 	if o.IsTerminus {
 		// "This is … where this service terminates", then belongings and thanks.
-		return append(plan.IDs("3019", station.Mid, "3018"), shared.Sentence("3056"), shared.Sentence("3061")), nil
+		return append(plan.IDs("3019", station.Mid, "3018"), shared.Sentence("3055"), shared.Sentence("3061")), nil
 	}
 	terminus, err := s.clipsFor(o.TerminatesAt)
 	if err != nil {

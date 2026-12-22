@@ -74,7 +74,8 @@ const DISRUPTION_OPTIONS: { title: string; value: Disruption }[] = [
   { title: 'This train has fewer carriages today', value: 'fewer carriages' },
 ]
 
-const MINUTES_LATE_OPTIONS = Array.from({ length: 59 }, (_, i) => `${i + 1}`).map(value => ({ title: value, value }))
+/** From two, as the recording says "minutes late". */
+const MINUTES_LATE_OPTIONS = Array.from({ length: 58 }, (_, i) => `${i + 2}`).map(value => ({ title: value, value }))
 
 /** B01 is about the toilet, and B29 to B45 say where or when something happened, so they aren't reasons on their own. */
 const REASON_OPTIONS = Object.keys(Clips)
@@ -247,7 +248,7 @@ export default class C2C extends TrainAnnouncementSystem {
         playHandler: this.playApproachingStation.bind(this),
         presets: [
           { name: 'Limehouse', state: { stationCode: 'LHS', changeFor: 'ann.263' } },
-          { name: 'West Ham', state: { stationCode: 'WEH', changeFor: 'ann.437' } },
+          { name: 'West Ham', state: { stationCode: 'WEH', changeFor: 'ann.387' } },
           { name: 'Upminster', state: { stationCode: 'UPM', changeFor: 'ann.441' } },
           { name: 'Benfleet', state: { stationCode: 'BEF' } },
           { name: 'Fenchurch Street (terminating)', state: { stationCode: 'FST', isFinalStop: true, changeFor: 'ann.264' } },
@@ -271,7 +272,7 @@ export default class C2C extends TrainAnnouncementSystem {
         playHandler: this.playAtStation.bind(this),
         presets: [
           { name: 'Fenchurch Street, for Shoeburyness', state: { stationCode: 'FST' } },
-          { name: 'West Ham, for Shoeburyness', state: { stationCode: 'WEH', changeFor: 'ann.437' } },
+          { name: 'West Ham, for Shoeburyness', state: { stationCode: 'WEH', changeFor: 'ann.387' } },
           { name: 'Limehouse, for Fenchurch Street', state: { stationCode: 'LHS', changeFor: 'ann.263', terminatesAtCode: 'FST' } },
           { name: 'Upminster, for Fenchurch Street', state: { stationCode: 'UPM', terminatesAtCode: 'FST' } },
           { name: 'Fenchurch Street (terminating)', state: { stationCode: 'FST', isFinalStop: true } },
@@ -300,7 +301,7 @@ export default class C2C extends TrainAnnouncementSystem {
         playHandler: this.playDisruption.bind(this),
         presets: [
           { name: 'Delayed, signalling fault', state: { disruption: 'delayed' } },
-          { name: '10 minutes late, high winds', state: { disruption: 'running late', reason: 'ann.B06' } },
+          { name: '10 minutes late, high winds', state: { disruption: 'running late', reason: 'ann.F19' } },
           { name: 'Terminating at Barking, signalling fault', state: { disruption: 'terminate', stationCode: 'BKG' } },
           { name: 'Not stopping at Limehouse, vandalism', state: { disruption: 'not stop', stationCode: 'LHS', reason: 'ann.B55' } },
           { name: 'Fewer carriages, vandalism of a train', state: { disruption: 'fewer carriages', reason: 'ann.B53' } },

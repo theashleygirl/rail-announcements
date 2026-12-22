@@ -32,7 +32,8 @@ function CardLink({ title, description, to, className }: ICardLinkProps) {
         },
       }}
     >
-      <article
+      {/* A link can't take its name from an <article> or a <header>, so these are plain boxes. */}
+      <div
         css={{
           display: 'flex',
           flexDirection: 'column',
@@ -41,7 +42,7 @@ function CardLink({ title, description, to, className }: ICardLinkProps) {
           flexGrow: 1,
         }}
       >
-        <header
+        <div
           css={{
             display: 'flex',
             gap: 8,
@@ -59,7 +60,7 @@ function CardLink({ title, description, to, className }: ICardLinkProps) {
           >
             {title}
           </h3>
-        </header>
+        </div>
 
         {description && (
           <>
@@ -72,7 +73,7 @@ function CardLink({ title, description, to, className }: ICardLinkProps) {
             <p>{description}</p>
           </>
         )}
-      </article>
+      </div>
 
       <div
         role="presentation"

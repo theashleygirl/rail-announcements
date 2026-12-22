@@ -27,9 +27,11 @@ const STOP_OPTIONS = clipOptions(Clips, 'stops.').sort((a, b) => a.title.localeC
 const ROUTE_OPTIONS = clipOptions(Clips, 'routes.').sort((a, b) => a.title.localeCompare(b.title, 'en', { numeric: true }))
 
 const NEXT_STOP = 'messages.the-next-stop-is'
+const APPROACHING = 'messages.we-are-now-approaching'
 const DIVERSION = 'messages.diversion-and-next-stop'
 const NEXT_STOP_OPTIONS = [
   { title: 'The next stop is …', value: NEXT_STOP },
+  { title: 'We are now approaching …', value: APPROACHING },
   { title: 'This bus is on a diversion from its regular route. The next stop will be …', value: DIVERSION },
 ]
 

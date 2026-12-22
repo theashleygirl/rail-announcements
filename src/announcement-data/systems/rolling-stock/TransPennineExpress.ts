@@ -155,8 +155,8 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
         ...(isTerminus ? [mid, '3018'] : [end]),
         ...optionalSentence(doors),
         ...optionalSentence(care),
-        // "If you're leaving the train, take a moment to check you have everything with you"
-        sentence('3056'),
+        // "Before leaving the train, take a moment to check…" where everyone is, or else "If you're leaving the train, take a moment to check…"
+        sentence(isTerminus ? '3055' : '3056'),
         // "Thank you for travelling with TransPennine Express"
         ...(isTerminus ? [sentence('3061')] : []),
       ],
@@ -169,7 +169,7 @@ export default class TransPennineExpress extends TrainAnnouncementSystem {
 
     await this.playAudioFiles(
       // "This is …"
-      isTerminus ? ['3019', mid, '3018', sentence('3056'), sentence('3061')] : ['3019', end, sentence(wording), this.Stations[terminatesAt].end],
+      isTerminus ? ['3019', mid, '3018', sentence('3055'), sentence('3061')] : ['3019', end, sentence(wording), this.Stations[terminatesAt].end],
       download,
     )
   }

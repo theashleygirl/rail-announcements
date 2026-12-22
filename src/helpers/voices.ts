@@ -8,13 +8,22 @@ export function inVoice({ voice: recordedBy }: { voice?: string }, voice: string
   return !recordedBy || !voice || recordedBy === voice
 }
 
-/** The names of the options set to something the voice didn't record, so that a pane can say why its announcement won't play. */
+/** Whether one of a select's choices can be said, in this voice and with the tab's other options as they are. */
+export function isRecorded(
+  choice: { voice?: string; unrecorded?: (state: any) => boolean },
+  state: AnnouncementState | undefined,
+  voice: string | undefined,
+): boolean {
+  return inVoice(choice, voice) && !(state && choice.unrecorded?.(state))
+}
+
+/** The names of the options set to something which wasn't recorded, so that a pane can say why its announcement won't play. */
 export function unrecordedOptions(options: Record<string, OptionsExplanation>, state: AnnouncementState, voice: string | undefined): string[] {
   return Object.entries(options).flatMap(([key, option]) => {
     if (option.type !== 'select' || option.onlyShowWhen?.(state) === false) return []
 
     const chosen = option.options.find(({ value }) => value === state[key])
-    return chosen && !inVoice(chosen, voice) ? [option.name] : []
+    return chosen && !isRecorded(chosen, state, voice) ? [option.name] : []
   })
 }
 

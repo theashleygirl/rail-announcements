@@ -52,6 +52,12 @@ const STOP_OPTIONS = clipOptions(Clips, 'claire.this-tram-is-for.')
   }))
   .sort((a, b) => a.title.localeCompare(b.title, 'en'))
 
+/** The stops for a "next stop" wording, greying out the ones the voice didn't record with it. Every stop has the plain one. */
+const NEXT_STOPS = STOP_OPTIONS.map(option => ({
+  ...option,
+  unrecorded: ({ voice, wording }: { voice: Voice; wording: NextStopWording }) => !(`${voice}.${wording}.${option.value}` in Clips),
+}))
+
 function titleCase(name: string): string {
   return name.replace(/\b(?!of\b|'?s\b)[a-z]/g, letter => letter.toUpperCase()).replace('Ng2', 'NG2')
 }
@@ -133,7 +139,7 @@ export default class NottinghamTrams extends AnnouncementSystem {
           voice: { name: 'Voice', type: 'select', default: 'claire', options: VOICES },
           destination: { name: 'Terminates at', type: 'select', default: 'toton-lane', options: STOP_OPTIONS },
           wording: { name: 'Next stop wording', type: 'select', default: 'next-stop', options: NEXT_STOP_OPTIONS },
-          nextStop: { name: 'Next stop', type: 'select', default: 'butlers-hill', options: STOP_OPTIONS },
+          nextStop: { name: 'Next stop', type: 'select', default: 'butlers-hill', options: NEXT_STOPS },
         },
       },
     } satisfies CustomAnnouncementTab<IDepartingStopOptions>,
@@ -155,7 +161,7 @@ export default class NottinghamTrams extends AnnouncementSystem {
         options: {
           voice: { name: 'Voice', type: 'select', default: 'claire', options: VOICES },
           wording: { name: 'Next stop wording', type: 'select', default: 'next-stop', options: NEXT_STOP_OPTIONS },
-          stop: { name: 'Stop', type: 'select', default: 'old-market-square', options: STOP_OPTIONS },
+          stop: { name: 'Stop', type: 'select', default: 'old-market-square', options: NEXT_STOPS },
         },
       },
     } satisfies CustomAnnouncementTab<IApproachingStopOptions>,
