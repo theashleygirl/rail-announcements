@@ -7,7 +7,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { gunzipSync, gzipSync } from 'node:zlib'
+import { gunzipSync } from 'node:zlib'
 import type { AudioItem, MissingAudioMode } from '../../src/announcement-data/AnnouncementSystem'
 import AmeyCelia from '../../src/announcement-data/systems/stations/AmeyCelia'
 import AmeyPhil from '../../src/announcement-data/systems/stations/AmeyPhil'
@@ -17,7 +17,7 @@ import { isShortPlatform, shortPlatformData, type ShortPlatformTrain } from '../
 import { announcementPlatforms, audioPlatform, playAnnouncement, type VoicePreferences } from '../../src/live/playAnnouncement'
 import type { Announcement, AnnouncementType, Call, Movement, Portion } from '../../src/live/types'
 import { queueCases } from './queue'
-import { exportSystems } from './systems'
+import { exportSystems, gzip } from './systems'
 import { AllStationsCrsToNameMap } from '../../src/data/StationManipulators'
 import * as Banedanmark from '../../src/announcement-data/systems/international/denmark/Banedanmark'
 import * as DlrData from '../../src/announcement-data/systems/rolling-stock/TfLDLRData'
@@ -758,7 +758,7 @@ function shortPlatformTable() {
 
 function writeJson(path: string, value: unknown, compress = false) {
   const text = JSON.stringify(value, null, compress ? undefined : 2) + '\n'
-  writeFileSync(path, compress ? gzipSync(text, { level: 9 }) : text)
+  writeFileSync(path, compress ? gzip(text) : text)
 }
 
 async function main() {

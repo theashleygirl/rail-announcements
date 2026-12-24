@@ -2,8 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Do not run yarn commands. Run `npm run test:live` for the focused WebSocket reducer, queue, adapter and hydration regression tests. See
-`docs/websocket-data-source.md` for local service and embedded-board configuration.
+Do not run yarn commands. Run `npm run test:systems` after adding or changing an announcement system, and `npm run test:live` for the focused
+WebSocket reducer, queue, adapter and hydration regression tests. See `docs/websocket-data-source.md` for local service and embedded-board
+configuration.
 
 `backend/` is the announcement service. It holds a Go port of every system registered in `src/announcement-data/AllSystems.ts`, of the live
 announcement logic and of the playback queue, tested against the TypeScript's output. After changing any system's play handler,
@@ -41,6 +42,28 @@ Every system must define: `NAME`, `ID`, `FILE_PREFIX`, `SYSTEM_TYPE` (`'station'
 
 Systems are registered in `src/announcement-data/AllSystems.ts` which exports `AllTrainAnnouncementSystems`, `AllStationAnnouncementSystems`,
 `AllOtherAnnouncementSystems`, and the combined `AllAnnouncementSystems`.
+
+### Adding a System
+
+Do these in order. `npm run test:systems` takes about 30 seconds and names anything that's missing, so there's no need to script the edits.
+
+1. Put the recordings in `audio/{FILE_PREFIX}/`. Leave the `audio/` directory out of a new worktree with a sparse checkout unless you're changing
+   recordings: the checks ask Git which ones exist. In Git Bash, set `MSYS_NO_PATHCONV=1` first, or it rewrites the `!/audio/` pattern.
+2. Write the class in `src/announcement-data/systems/`. For a system with many clips, list every clip ID and what it says in
+   `systems/rolling-stock/clips/{ClassFile}.json`, and build the options from it with `src/announcement-data/clipLibrary.ts`. `BeeNetwork.ts` is
+   a short example, and `TyneAndWearMetro.ts` has two voices.
+3. Register the class in `src/announcement-data/AllSystems.ts`.
+4. Add its ID, title and address to `src/data/systemList.ts`. The home page and shared links both read it. Never change an ID or address that's
+   been released, because saved announcements and links use them.
+5. Add the page at `src/pages{address}.tsx`, copied from another system's. Pages stay separate files so that each one only downloads its own
+   system.
+6. Run `npm run export:backend`, write the Go port and add it to `All` in `backend/internal/system/system.go`. See `backend/CLAUDE.md`.
+7. Run `npm run test:systems`. Without Go on this machine, the pull request's Backend check runs the port's tests.
+8. Add a line to `src/data/changelog.ts`.
+
+The checks can't tell whether a label matches its recording. Listen to any clip whose wording came from a transcript and looks odd, such as a
+place name you can't find. The scripts that did this for the first nine clip tables aren't kept here: they needed a GPU and another project's
+setup, and a recording only needs hearing once.
 
 ### Creating an Announcement System
 

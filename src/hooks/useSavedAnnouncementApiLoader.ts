@@ -1,6 +1,6 @@
 import { selectedTabIdsState, selectedVoicesState, tabStateFamily } from '@atoms/index'
 import { SystemTabState } from '@data/SystemTabState'
-import systemPaths from '@data/systemPaths'
+import { systemPaths } from '@data/systemList'
 import { SnackbarKey, useSnackbar } from 'notistack'
 import { useEffect } from 'react'
 import { useSetAtom, useStore } from 'jotai'
