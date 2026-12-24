@@ -135,9 +135,12 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: d1 migrations apply rail-announcements
 
+      # Skipped where no Cloudflare account is set up, such as on a fork, so that a failed run there means a real problem.
       - name: Publish to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
-        if: ${{ github.event_name != 'pull_request_target' || contains(github.event.label.name, '🚀 request deploy') }}
+        if:
+          ${{ env.CLOUDFLARE_ACCOUNT_ID != '' && (github.event_name != 'pull_request_target' || contains(github.event.label.name, '🚀 request
+          deploy')) }}
         id: cf-pages-upload
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
