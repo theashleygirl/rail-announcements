@@ -41,8 +41,8 @@ website, which the root `CLAUDE.md` covers. A path here is relative to
   package can change first. It speaks in either voice (`?voice=phil|celia`). It answers a
   failure to read the board with a spoken apology and status `200`, on purpose:
   an `<audio>` element plays nothing for an error status.
-- **To add or change a system**, work in the website first: register it in
-  `../src/announcement-data/AllSystems.ts` (and name its module in
+- **To add or change a system**, work in the website first: follow "Adding a
+  System" in the root `CLAUDE.md` (and name its module in
   `../tests/backend-parity/generate.ts` if it keeps constants beside its class),
   run the export, write `internal/systems/PKG` to the shape of the other
   ports, and add it to `All` in `internal/system/system.go`. `PKG` is the

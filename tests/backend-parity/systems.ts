@@ -357,6 +357,16 @@ function instanceData(system: AnnouncementSystem): Record<string, unknown> {
   return out
 }
 
+/**
+ * Compresses an export to the same bytes on every machine. The header's tenth byte names the operating system, so an export on another one would
+ * otherwise change the file of every system. 19 is what macOS writes, where the first exports were made.
+ */
+export function gzip(text: string): Buffer {
+  const compressed = gzipSync(text, { level: 9 })
+  compressed[9] = 19
+  return compressed
+}
+
 /** The directory of a system's Go package: its ID in lower case, without the version or underscores. */
 export function packageName(id: string): string {
   return id
@@ -405,7 +415,7 @@ export async function exportSystems(backend: string, moduleData: Record<string, 
     mkdirSync(join(directory, 'testdata'), { recursive: true })
     mkdirSync(join(directory, 'data'), { recursive: true })
     const header = { id: system.ID, name: system.NAME, filePrefix: system.FILE_PREFIX, type: system.SYSTEM_TYPE, tabs }
-    writeFileSync(join(directory, 'testdata/parity.json.gz'), gzipSync(JSON.stringify({ system: header, cases }) + '\n', { level: 9 }))
+    writeFileSync(join(directory, 'testdata/parity.json.gz'), gzip(JSON.stringify({ system: header, cases }) + '\n'))
     writeFileSync(join(directory, 'data/instance.json'), JSON.stringify(instanceData(system), null, 1) + '\n')
     writeFileSync(join(directory, 'data/buttons.json'), JSON.stringify(buttonPlans) + '\n')
     if (moduleData[system.ID])

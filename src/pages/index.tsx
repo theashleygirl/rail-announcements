@@ -5,11 +5,11 @@ import CardLink from '@components/CardLink'
 import SavedAnnouncementLoader from '@components/SavedAnnouncementLoader'
 
 import RailSymbol from '@assets/rail-symbol-2/white-on-red-inset.svg'
-import DkFlag from '@twemoji/svg/1f1e9-1f1f0.svg'
 import MegaphoneIcon from 'mdi-react/MegaphoneOutlineIcon'
 
 import Link from 'next/link'
 import Breakpoints from '@data/breakpoints'
+import { SystemGroups } from '@data/systemList'
 import { Fragment } from 'react'
 
 function Badge({ background, children }: { background: string; children: React.ReactNode }) {
@@ -32,57 +32,6 @@ function Badge({ background, children }: { background: string; children: React.R
     </span>
   )
 }
-
-// Remember to set up in `useSavedAnnouncementApiLoader`!
-const Systems = [
-  {
-    groupTitle: 'Rolling stock',
-    systems: [
-      { title: 'SN/SE Bombardier Xstar', url: '/rolling-stock/bombardier-xstar' },
-      { title: 'Class 700/707/717', url: '/rolling-stock/class-700-707-717' },
-      { title: 'LNER Azuma', url: '/rolling-stock/lner-azuma' },
-      { title: 'First Great Western TrainFX', url: '/rolling-stock/fgw-trainfx', beta: true },
-      { title: 'Northern TrainFX', url: '/rolling-stock/northern-trainfx', beta: true },
-      { title: 'Transport for Wales TrainFX', url: '/rolling-stock/tfw-trainfx' },
-      { title: 'Transport for Wales Televic', url: '/rolling-stock/tfw-televic' },
-      { title: 'TfL Jubilee Line', url: '/rolling-stock/tfl/jubilee-line' },
-      { title: 'TfL Northern Line', url: '/rolling-stock/tfl/northern-line' },
-      { title: 'TfL Elizabeth Line', url: '/rolling-stock/tfl/elizabeth-line' },
-      { title: 'TfL Piccadilly Line', url: '/rolling-stock/tfl/piccadilly-line', new: true },
-      { title: 'TfL Docklands Light Railway', url: '/rolling-stock/tfl/dlr', new: true },
-      { title: 'Avanti West Coast Pendolino', url: '/rolling-stock/avanti-west-coast-pendolino' },
-      { title: 'WMR & LNR Class 172', url: '/rolling-stock/wmt-class-172' },
-      { title: 'WMR Class 323', url: '/rolling-stock/wmt-class-323' },
-      { title: 'Merseyrail Class 777', url: '/rolling-stock/merseyrail-class-777', new: true },
-      { title: 'TransPennine Express', url: '/rolling-stock/transpennine-express', new: true },
-      { title: 'Southern Class 313', url: '/rolling-stock/southern-class-313', new: true },
-      { title: 'c2c Class 357/387/720', url: '/rolling-stock/c2c', new: true },
-    ],
-  },
-  {
-    groupTitle: 'Trams, metros and buses',
-    systems: [
-      { title: 'Edinburgh Trams', url: '/rolling-stock/edinburgh-trams', new: true },
-      { title: 'Blackpool Trams', url: '/rolling-stock/blackpool-trams', new: true },
-      { title: 'Bee Network buses', url: '/rolling-stock/bee-network', new: true },
-      { title: 'Manchester Metrolink', url: '/rolling-stock/manchester-metrolink', new: true },
-      { title: 'Tyne and Wear Metro', url: '/rolling-stock/tyne-and-wear-metro', new: true },
-      { title: 'Nottingham Trams', url: '/rolling-stock/nottingham-trams', new: true },
-    ],
-  },
-  {
-    groupTitle: 'Stations',
-    systems: [
-      { title: 'Amey — Phil Sayer', url: '/stations/amey-phil-sayer' },
-      { title: 'Amey — Celia Drummond', url: '/stations/amey-celia-drummond' },
-      { title: 'ScotRail', url: '/stations/scotrail' },
-    ],
-  },
-  {
-    groupTitle: 'International',
-    systems: [{ title: 'Banedanmark (Denmark)', url: '/international/banedanmark', flag: DkFlag, country: 'Denmark', new: true }],
-  },
-]
 
 export default function IndexPage() {
   return (
@@ -145,7 +94,7 @@ export default function IndexPage() {
         <div css={{ maxWidth: 800, margin: '64px auto' }}>
           <h2 css={{ margin: '32px 12px', fontSize: '1.25em' }}>Select a system</h2>
 
-          {Systems.map(group => (
+          {SystemGroups.map(group => (
             <Fragment key={group.groupTitle}>
               <h3 css={{ margin: '24px 12px' }}>{group.groupTitle}</h3>
 
@@ -156,12 +105,12 @@ export default function IndexPage() {
                       to={system.url}
                       title={
                         <>
-                          {(system as any).new && <Badge background="hsl(204 50% 85% / 1)">New!</Badge>}
-                          {(system as any).beta && <Badge background="hsl(36 80% 85% / 1)">Beta</Badge>}
-                          {(system as any).flag && (
+                          {system.new && <Badge background="hsl(204 50% 85% / 1)">New!</Badge>}
+                          {system.beta && <Badge background="hsl(36 80% 85% / 1)">Beta</Badge>}
+                          {system.flag && (
                             <img
-                              src={(system as any).flag}
-                              alt={`${(system as any).country} flag`}
+                              src={system.flag}
+                              alt={`${system.country} flag`}
                               width={22}
                               height={22}
                               css={{ verticalAlign: '-4px', marginRight: 8, borderRadius: 3 }}

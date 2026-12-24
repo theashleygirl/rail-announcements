@@ -16,6 +16,7 @@
     "serve-audio": "http-server ./audio/ -c-1 --port 8088 --cors",
     "develop:workers": "wrangler pages dev --port 8787",
     "test:live": "node scripts/test-live.mjs",
+    "test:systems": "node scripts/test-live.mjs tests/systems.test.ts",
     "export:backend": "node scripts/export-backend.mjs"
   },
   "dependencies": {

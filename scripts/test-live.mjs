@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
+// Runs the live feed's tests, or the test file named as the first argument.
 // Wrangler already ships esbuild; use its compiler without adding a test framework.
 const require = createRequire(import.meta.url)
 const { build } = createRequire(require.resolve('wrangler'))('esbuild')
@@ -11,7 +12,7 @@ const directory = await mkdtemp(join(tmpdir(), 'live-feed-tests-'))
 try {
   const output = join(directory, 'tests.cjs')
   await build({
-    entryPoints: ['tests/live.test.ts'],
+    entryPoints: [process.argv[2] || 'tests/live.test.ts'],
     outfile: output,
     bundle: true,
     platform: 'node',
